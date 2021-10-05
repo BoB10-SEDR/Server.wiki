@@ -106,7 +106,7 @@ Example Error Response
 {
    "message":"The request body has 2 error(s)",
    "outputs" : [],
-   "details":[
+   "errors":[
       {
          "message":"May not be empty",
          "property":"messages[0].text"
