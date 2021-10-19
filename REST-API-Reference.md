@@ -46,7 +46,16 @@
 |**POST** /policies/{policy_idx}/activate|[대응 정책 해제](#대응-정책-해제-post-policiespolicy_idxinactivate)|
 |**GET** /policies/{policy_idx}/download|[대응 정책 파일 다운로드](#대응-정책-파일-다운로드-get-policiespolicy_idxdownload)|
 
-
+### Summary
+|Members|Descriptions|
+|-|-|
+|**GET** /checklists|[전체 점검 항목 리스트 조회](#전체-점검-항목-리스트-조회-get-checklists)|
+|**GET** /checklists/{checklist_idx}|[점검 항목 정보 조회](#점검-항목-정보-조회-get-checklistschecklist_idx)|
+|**POST** /checklists|[점검 항목 등록](#점검-항목-등록-post-checklists)|
+|**PUT** /checklists/{checklist_idx}|[점검 항목 정보 수정](#점검-항목-정보-수정-put-checklistschecklist_idx)|
+|**DELETE** /checklists/{checklist_idx}|[점검 항목 정보 삭제](#점검-항목-정보-삭제-delete-checklistschecklist_idx)|
+|**POST** /checklists/{checklist_idx}/activate|[점검 항목 테스트](#점검-항목-테스트-post-checklistschecklist_idxactivate)|
+|**GET** /checklists/{checklist_idx}/download|[점검 항목 파일 다운로드](#점검-항목-파일-다운로드-get-checklistschecklist_idxdownload)|
 ***
 ### 전체 장비 리스트 조회 GET /devices
 
@@ -1281,7 +1290,7 @@ POST /policies/1/inactivate
 
 **Request Parameters**
 
- 특정 대응 정책을 특정 장비에 활성화 요청을 합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+ 특정 대응 정책 파일을 다운로드 수행한다. activate 옵션에 따라 적용 파일 일지 해제 파일일지 정해서 다운로드를 진행한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
 
 |Filed|Type|Description|
 |-|-|-|
@@ -1300,6 +1309,316 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 GET /policies/1/download?activate=true
+
+파일 전송
+```
+
+### 전체 점검 항목 리스트 조회 GET /checklists
+
+**Request Parameters**
+
+전체 점검 항목 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|점검 항목 고유 idx|
+|name|STRING|점검 항목 이름|
+|description|STRING|점검 항목 설명|
+|step1|STRING|체크리스트 단계1 정보 및 설명|
+|step2|STRING|체크리스트 단계2 정보 및 설명|
+|step3|STRING|체크리스트 단계3 정보 및 설명|
+|step4|STRING|체크리스트 단계4 정보 및 설명|
+|path|STRING|점검 항목 파일 경로|
+|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+
+**성공 예제**
+
+```json
+GET /checklists?page=1&limig=20
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "step1" : "1단계 정보 입니다.",
+    "step2" : "2단계 정보 입니다.",
+    "step3" : "3단계 정보 입니다.",
+    "step4" : "4단계 정보 입니다.",
+    "path" : "/checklist/apply/1",
+    "securiity_category" : 1,
+   },
+  ]
+}
+```
+
+### 점검 항목 정보 조회 GET /checklists/{checklist_idx}
+
+**Request Parameters**
+
+ 점검 항목 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|점검 항목 고유 idx|
+|name|STRING|점검 항목 이름|
+|description|STRING|점검 항목 설명|
+|step1|STRING|체크리스트 단계1 정보 및 설명|
+|step2|STRING|체크리스트 단계2 정보 및 설명|
+|step3|STRING|체크리스트 단계3 정보 및 설명|
+|step4|STRING|체크리스트 단계4 정보 및 설명|
+|path|STRING|점검 항목 파일 경로|
+|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+
+**성공 예제**
+
+```json
+GET /checklists/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "step1" : "1단계 정보 입니다.",
+    "step2" : "2단계 정보 입니다.",
+    "step3" : "3단계 정보 입니다.",
+    "step4" : "4단계 정보 입니다.",
+    "path" : "/checklist/apply/1",
+    "securiity_category" : 1,
+   }
+}
+```
+checklists
+
+**Request Parameters**
+
+ 대응 정책 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
+|version|STRING|대응 정책 버전|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /policies
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 점검 항목 등록 POST /checklists
+
+**Request Parameters**
+
+ 점검 항목 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|점검 항목 이름|
+|description|STRING|점검 항목 설명|
+|step1|STRING|체크리스트 단계1 정보 및 설명|
+|step2|STRING|체크리스트 단계2 정보 및 설명|
+|step3|STRING|체크리스트 단계3 정보 및 설명|
+|step4|STRING|체크리스트 단계4 정보 및 설명|
+|path|STRING|점검 항목 파일 경로|
+|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|점검 항목 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /checklists
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 점검 항목 정보 수정 PUT /checklists/{checklist_idx}
+
+**Request Parameters**
+
+ 점검 항목 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|점검 항목 이름|
+|description|STRING|점검 항목 설명|
+|step1|STRING|체크리스트 단계1 정보 및 설명|
+|step2|STRING|체크리스트 단계2 정보 및 설명|
+|step3|STRING|체크리스트 단계3 정보 및 설명|
+|step4|STRING|체크리스트 단계4 정보 및 설명|
+|path|STRING|점검 항목 파일 경로|
+|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|점검 항목 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /checklists/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 점검 항목 정보 삭제 DELETE /checklists/{checklist_idx}
+
+**Request Parameters**
+
+ 점검 항목 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /checklists/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+
+### 점검 항목 테스트 POST /checklists/{checklist_idx}/activate
+
+**Request Parameters**
+
+ 점검 항목을 특정 장비에 테스트 요청을 합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_idx|INTEGER|점검 항목을 적용할 장비 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|점검 항목 테스트 시 생성된 점검 항목 로그 idx|
+
+
+**성공 예제**
+
+```json
+POST /checklists/1/activate
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {
+     "idx" : 1
+ }
+}
+```
+
+### 점검 항목 파일 다운로드 GET /checklists/{checklist_idx}/download
+
+**Request Parameters**
+
+ 점검항목 테스트 파일을 다운로드를 수행한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+GET /checklists/1/download
 
 파일 전송
 ```
