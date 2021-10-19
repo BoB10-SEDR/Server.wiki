@@ -16,6 +16,35 @@
 |**PUT** /devices/categories/{category_idx}|[장비 카테고리 정보 수정](#장비-카테고리-정보-수정-put-devicescategoriescategory_idx)|
 |**DELETE** /devices/categories/{category_idx}|[장비 카테고리 정보 삭제](#장비-카테고리-정보-삭제-delete-devicescategoriescategory_idx)|
 |**GET** /devices/count|[전체 장비 개수 조회](#전체-장비-개수-조회-get-devicescount)|
+|**GET** /devices/unregistered|[미등록 장비 리스트 조회](#미등록-장비-리스트-조회-get-devicesunregistered)|
+
+### Summary
+|Members|Descriptions|
+|-|-|
+|**GET** /modules|[전체 모듈 리스트 조회](#전체-모듈-리스트-조회-get-modules)|
+|**GET** /modules/{module_idx}|[모듈 정보 조회](#모듈-정보-조회-get-modulesmodule_idx)|
+|**POST** /modules|[모듈 등록](#모듈-등록-post-modules)|
+|**PUT** /modules/{module_idx}|[모듈 정보 수정](#모듈-정보-수정-put-modulesmodule_idx)|
+|**DELETE** /modules/{module_idx}|[모듈 정보 삭제](#모듈-정보-삭제-delete-modulesmodule_idx)|
+|**GET** /modules/categories|[모듈 카테고리 리스트 조회](#모듈-카테고리-리스트-조회-get-modulescategories)|
+|**GET** /modules/categories/{category_idx}|[모듈 카테고리 정보 조회](#모듈-카테고리-정보-조회-get-modulescategoriescategory_idx)|
+|**POST** /modules/categories|[모듈 카테고리 등록](#모듈-카테고리-등록-post-modulescategories)|
+|**PUT** /modules/categories/{category_idx}|[모듈 카테고리 정보 수정](#모듈-카테고리-정보-수정-put-modulescategoriescategory_idx)|
+|**DELETE** /modules/categories/{category_idx}|[모듈 카테고리 정보 삭제](#모듈-카테고리-정보-삭제-delete-modulescategoriescategory_idx)|
+|**GET** /modules/count|[전체 모듈 개수 조회](#전체-모듈-개수-조회-get-modulescount)|
+|**GET** /modules/unregistered|[미등록 모듈 리스트 조회](#미등록-모듈-리스트-조회-get-modulesunregistered)|
+
+### Summary
+|Members|Descriptions|
+|-|-|
+|**GET** /policies|[전체 대응 정책 리스트 조회](#전체-대응-정책-리스트-조회-get-policies)|
+|**GET** /policies/{policy_idx}|[대응 정책 정보 조회](#대응-정책-정보-조회-get-policiespolicy_idx)|
+|**POST** /policies|[대응 정책 등록](#대응-정책-등록-post-policies)|
+|**PUT** /policies/{policy_idx}|[대응 정책 정보 수정](#대응-정책-정보-수정-put-policiespolicy_idx)|
+|**DELETE** /policies/{policy_idx}|[대응 정책 정보 삭제](#대응-정책-정보-삭제-delete-policiespolicy_idx)|
+|**POST** /policies/{policy_idx}/activate|[대응 정책 적용](#대응-정책-적용-post-policiespolicy_idxactivate)|
+|**POST** /policies/{policy_idx}/activate|[대응 정책 해제](#대응-정책-해제-post-policiespolicy_idxinactivate)|
+|**GET** /policies/{policy_idx}/download|[대응 정책 파일 다운로드](#대응-정책-파일-다운로드-get-policiespolicy_idxdownload)|
 
 
 ***
@@ -29,6 +58,8 @@
 |-|-|-|
 |device_category|INTEGER|장비 카테고리 종류 선택 ex) 전체 : 0 or None, 장비 카테고리 ID|
 |os_category|string|장비 운영체제 종류 선택 ex) 전체 : None or Null, os 종류|
+|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -52,10 +83,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-GET /devices
-GET /devices?device_category=1
-GET /devices?os_category=linux
-GET /devices?device_category=1&os_category=linux
+GET /devices?page=1&limig=20
+GET /devices?device_category=1&page=1&limig=20
+GET /devices?os_category=linux&page=1&limig=20
+GET /devices?device_category=1&os_category=linux&page=1&limig=20
 
 {
  "message" : "SUCCESS",
@@ -444,10 +475,833 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 {
  "message" : "SUCCESS",
  "errors" : [],
+ "outputs" : { 
+     "total_count" : 30 
+    },
+}
+```
+
+
+### 미등록 장비 리스트 조회 GET /devices/unregistered
+
+**Request Parameters**
+
+제대로 등록되지 않은 장비 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+|name|STRING|장비 이름|
+|device_category|INTEGER|장비 카테고리 idx|
+|model_number|STRING|장비 모델 번호|
+|serial_number|STRING|장비 시리얼 번호|
+|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 ex) linux, win 등|
+|live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 갱신시간|
+
+
+**성공 예제**
+
+```json
+GET /devices/unregistered?page=1&limig=20
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
  "outputs" : [
-   { "total_count" : 30 },
+   { 
+    "idx" : 1,
+    "name" : "Device1",
+    "device_category" : null,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "ip" : "192.168.0.1",
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "architecture" : "x86",
+    "os" : "linux",
+    "live" : true,
+    "update_time" : "2021-10-20 22:22:22",
+   },
   ]
 }
+```
+
+### 전체 모듈 리스트 조회 GET /modules
+
+**Request Parameters**
+
+스마트 환경 구성에 사용되어진 전체 모듈 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 고유 idx|
+|device_idx|INTEGER|소속된 장비 idx|
+|device_name|STRING|소속된 장비 이름|
+|module_category|INTEGER|모듈 카테고리 idx|
+|model_number|STRING|모듈 모델 번호|
+|serial_number|STRING|모듈 시리얼 번호|
+|network_category|INTEGER|모듈 네트워크 카테고리|
+|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
+|update_time|TIMESTAMP|모듈 갱신시간|
+
+
+**성공 예제**
+
+```json
+GET /modules?page=1&limit=20
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "device_idx" : 1,
+    "device_name" : "Device1",
+    "module_category" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "network_category" : 2,
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "update_time" : "2021-10-20 22:22:22",
+   },
+  ]
+}
+```
+
+### 모듈 정보 조회 GET /modules/{module_idx}
+
+**Request Parameters**
+
+ 모듈 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 고유 idx|
+|device_idx|INTEGER|소속된 장비 idx|
+|device_name|STRING|소속된 장비 이름|
+|module_category|INTEGER|모듈 카테고리 idx|
+|model_number|STRING|모듈 모델 번호|
+|serial_number|STRING|모듈 시리얼 번호|
+|network_category|INTEGER|모듈 네트워크 카테고리|
+|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
+|update_time|TIMESTAMP|모듈 갱신시간|
+
+
+**성공 예제**
+
+```json
+GET /modules/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "device_idx" : 1,
+    "device_name" : "Device1",
+    "module_category" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "network_category" : 2,
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "update_time" : "2021-10-20 22:22:22",
+   },
+}
+```
+
+### 모듈 등록 POST /modules
+
+**Request Parameters**
+
+ 모듈 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_idx|INTEGER|소속된 장비 idx|
+|module_category|INTEGER|모듈 카테고리 idx|
+|model_number|STRING|모듈 모델 번호|
+|serial_number|STRING|모듈 시리얼 번호|
+|network_category|INTEGER|모듈 네트워크 카테고리|
+|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
+|update_time|TIMESTAMP|모듈 갱신시간|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /modules
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 모듈 정보 수정 PUT /modules/{module_idx}
+
+**Request Parameters**
+
+ 모듈 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_idx|INTEGER|소속된 장비 idx|
+|module_category|INTEGER|모듈 카테고리 idx|
+|model_number|STRING|모듈 모델 번호|
+|serial_number|STRING|모듈 시리얼 번호|
+|network_category|INTEGER|모듈 네트워크 카테고리|
+|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
+|update_time|TIMESTAMP|모듈 갱신시간|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /modules/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 모듈 정보 삭제 DELETE /modules/{module_idx}
+
+**Request Parameters**
+
+ 모듈 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /modules/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+### 모듈 카테고리 리스트 조회 GET /modules/categories
+
+**Request Parameters**
+
+모듈 카테고리 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 카테고리 idx|
+|name|STRING|모듈 카테고리 명|
+
+**성공 예제**
+
+```json
+GET /modules/categories
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "온도감지센서",
+   },
+  ]
+}
+```
+
+### 모듈 카테고리 정보 조회 GET /modules/categories/{category_idx}
+
+**Request Parameters**
+
+ 장비 카테고리 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+|idx|INTEGER|모듈 카테고리 idx|
+|name|STRING|모듈 카테고리 명|
+|model_number|STRING|카테고리에 포함되는 모듈 모델 번호|
+
+**성공 예제**
+
+```json
+GET /modules/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "온도감지센서",
+    "model_number" : "IP-1234"
+   }
+}
+```
+
+### 모듈 카테고리 등록 POST /modules/categories
+
+**Request Parameters**
+
+ 모듈 카테고리 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|모듈 카테고리 명|
+|model_number|STRING|카테고리에 포함되는 모듈 모델 번호|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 카테고리 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /modules/categories
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 모듈 카테고리 정보 수정 PUT /modules/categories/{category_idx}
+
+**Request Parameters**
+
+ 모듈 카테고리 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|모듈 카테고리 명|
+|model_number|STRING|카테고리에 포함되는 모듈 모델 번호|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /modules/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 모듈 카테고리 정보 삭제 DELETE /modules/categories/{category_idx}
+
+**Request Parameters**
+
+ 모듈 카테고리 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /modules/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+### 전체 모듈 개수 조회 GET /modules/count
+
+**Request Parameters**
+
+스마트 환경 구성에 사용되어진 전체 모듈 개수를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|total_count|INTEGER|스마트환경에 사용되어진 전체 모듈 개수 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /modules/count
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+     "total_count" : 30 
+    }
+}
+```
+
+
+### 미등록 모듈 리스트 조회 GET /devices/unregistered
+
+**Request Parameters**
+
+제대로 등록되지 않은 모듈 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 고유 idx|
+|device_idx|INTEGER|소속된 장비 idx|
+|device_name|STRING|소속된 장비 이름|
+|module_category|INTEGER|모듈 카테고리 idx|
+|model_number|STRING|모듈 모델 번호|
+|serial_number|STRING|모듈 시리얼 번호|
+|network_category|INTEGER|모듈 네트워크 카테고리|
+|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
+|update_time|TIMESTAMP|모듈 갱신시간|
+
+
+**성공 예제**
+
+```json
+GET /modules?page=1&limit=20
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "device_idx" : 1,
+    "device_name" : "Device1",
+    "module_category" : null,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "network_category" : 2,
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "update_time" : "2021-10-20 22:22:22",
+   },
+  ]
+}
+```
+
+### 전체 대응 정책 리스트 조회 GET /policies
+
+**Request Parameters**
+
+전체 대응 정책 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
+|version|STRING|대응 정책 버전|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+
+**성공 예제**
+
+```json
+GET /policies?page=1&limig=20
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "code" : "ABC",
+    "version" : "1.1",
+    "apply_path" : "/policy/apply/1",
+    "release_path" : "/policy/release/1",
+    "securiity_category" : 1,
+   },
+  ]
+}
+```
+
+### 대응 정책 정보 조회 GET /policies/{policy_idx}
+
+**Request Parameters**
+
+ 대응 정책 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
+|version|STRING|대응 정책 버전|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+
+
+**성공 예제**
+
+```json
+GET /policies/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "code" : "ABC",
+    "version" : "1.1",
+    "apply_path" : "/policy/apply/1",
+    "release_path" : "/policy/release/1",
+    "securiity_category" : 1,
+   }
+}
+```
+
+### 대응 정책 등록 POST /policies
+
+**Request Parameters**
+
+ 대응 정책 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
+|version|STRING|대응 정책 버전|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /policies
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 대응 정책 정보 수정 PUT /policies/{policy_idx}
+
+**Request Parameters**
+
+ 대응 정책 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
+|version|STRING|대응 정책 버전|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /policies/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 대응 정책 정보 삭제 DELETE /policies/{policy_idx}
+
+**Request Parameters**
+
+ 대응 정책 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /policies/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+
+### 대응 정책 적용 POST /policies/{policy_idx}/activate
+
+**Request Parameters**
+
+ 특정 대응 정책을 특정 장비에 활성화 요청을 합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+POST /policies/1/activate
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+### 대응 정책 해제 POST /policies/{policy_idx}/inactivate
+
+**Request Parameters**
+
+ 특정 대응 정책을 특정 장비에 비활성화 요청을 합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+POST /policies/1/inactivate
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+
+### 대응 정책 파일 다운로드 GET /policies/{policy_idx}/download
+
+**Request Parameters**
+
+ 특정 대응 정책을 특정 장비에 활성화 요청을 합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|activate|BOOLEAN|대응 정책 적용 파일 (true) or 대응 정책 해제 파일 선택 필드 (false) |
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+GET /policies/1/download?activate=true
+
+파일 전송
 ```
 
 ## Status Code
