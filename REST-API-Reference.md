@@ -43,15 +43,15 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 공용 응답 �
 ### Summary
 |Members|Descriptions|
 |-|-|
-|-|-|
+|**GET** /devices/count|[전체 장비 개수 조회](#전체-장비-개수-GET-/devices/count)|
 
 ***
 
-### API Title
+### 전체 장비 개수 조회 GET /devices/count
 
 **Request Parameters**
 
-설명 작성
+스마트 환경 구성에 사용되어진 전체 장비 개수를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
 
 |Filed|Type|Description|
 |-|-|-|
@@ -59,17 +59,21 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 공용 응답 �
 
 **Response Parameters**
 
-설명 작성
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
 
 |Filed|Type|Description|
 |-|-|-|
-|-|-|-|
+|total_count|INTEGER|스마트환경에 사용되어진 전체 장비 개수 ex) 30개|
 
 **성공 예제**
 
 ```json
 {
-
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { "total_count" : 30 },
+  ]
 }
 ```
 
