@@ -1,51 +1,424 @@
 # REST API Reference
 - Version : 1.0.0
 
-## 예시 (line api 문석 작성 참고)
-### Summary
-|Members|Descriptions|
-|-|-|
-|**GET** /user/{user_id}|[사용자 정보 조회](#사용자-정보-조회-GET-/user/{user_id})|
-
-### 사용자 정보 조회 GET /user/{user_id}
-
-**Request Parameters**
-
-주어진 아이디(user_id)의 사용자 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 error 필드에 나타납니다.
-
-|Filed|Type|Description|
-|-|-|-|
-|id|string|파라미터로 수신한 user_id|
-|name|string|사용자의 이름|
-|image|object|사용자의 사진이 저장된 URL|
-
-**Response Parameters**
-
-HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 공용 응답 필드를 참고하십시오.
-
-|Filed|Type|Description|
-|-|-|-|
-|id|string|파라미터로 수신한 user_id|
-|name|string|사용자의 이름|
-|image|object|사용자의 사진이 저장된 URL|
-
-**성공 예제**
-
-```json
-{
-  "id" : "my-user-id",
-  "name" : "myname",
-  "images" : "http://open.server.ip/profile/000/272/272211.jpg"
-}
-```
-
 ## 메인
 ### Summary
 |Members|Descriptions|
 |-|-|
-|**GET** /devices/count|[전체 장비 개수 조회](#전체-장비-개수-GET-/devices/count)|
+|**GET** /devices|[전체 장비 리스트 조회](#전체-장비-리스트-조회-get-devices)|
+|**GET** /devices/{device_idx}|[장비 정보 조회](#장비-정보-조회-get-devicesdevice_idx)|
+|**POST** /devices|[장비 등록](#장비-등록-post-devices)|
+|**PUT** /devices/{device_idx}|[장비 정보 수정](#장비-정보-수정-put-devicesdevice_idx)|
+|**DELETE** /devices/{device_idx}|[장비 정보 삭제](#장비-정보-삭제-delete-devicesdevice_idx)|
+|**GET** /devices/categories|[장비 카테고리 리스트 조회](#장비-카테고리-리스트-조회-get-devicescategories)|
+|**GET** /devices/categories/{category_idx}|[장비 카테고리 정보 조회](#장비-카테고리-정보-조회-get-devicescategoriescategory_idx)|
+|**POST** /devices/categories|[장비 카테고리 등록](#장비-카테고리-등록-post-devicescategories)|
+|**PUT** /devices/categories/{category_idx}|[장비 카테고리 정보 수정](#장비-카테고리-정보-수정-put-devicescategoriescategory_idx)|
+|**DELETE** /devices/categories/{category_idx}|[장비 카테고리 정보 삭제](#장비-카테고리-정보-삭제-delete-devicescategoriescategory_idx)|
+|**GET** /devices/count|[전체 장비 개수 조회](#전체-장비-개수-조회-get-devicescount)|
+
 
 ***
+### 전체 장비 리스트 조회 GET /devices
+
+**Request Parameters**
+
+스마트 환경 구성에 사용되어진 전체 장비 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_category|INTEGER|장비 카테고리 종류 선택 ex) 전체 : 0 or None, 장비 카테고리 ID|
+|os_category|string|장비 운영체제 종류 선택 ex) 전체 : None or Null, os 종류|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+|name|STRING|장비 이름|
+|device_category|INTEGER|장비 카테고리 idx|
+|model_number|STRING|장비 모델 번호|
+|serial_number|STRING|장비 시리얼 번호|
+|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 ex) linux, win 등|
+|live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 갱신시간|
+
+
+**성공 예제**
+
+```json
+GET /devices
+GET /devices?device_category=1
+GET /devices?os_category=linux
+GET /devices?device_category=1&os_category=linux
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "Device1",
+    "device_category" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "ip" : "192.168.0.1",
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "architecture" : "x86",
+    "os" : "linux",
+    "live" : true,
+    "update_time" : "2021-10-20 22:22:22",
+   },
+  ]
+}
+```
+
+### 장비 정보 조회 GET /devices/{device_idx}
+
+**Request Parameters**
+
+ 장비 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+|name|STRING|장비 이름|
+|device_category|INTEGER|장비 카테고리 idx|
+|model_number|STRING|장비 모델 번호|
+|serial_number|STRING|장비 시리얼 번호|
+|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
+|live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 갱신시간|
+
+
+**성공 예제**
+
+```json
+GET /devices/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "Device1",
+    "device_category" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "ip" : "192.168.0.1",
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "architecture" : "x86",
+    "os" : "linux",
+    "live" : true,
+    "update_time" : "2021-10-20 22:22:22",
+   }
+}
+```
+
+### 장비 등록 POST /devices
+
+**Request Parameters**
+
+ 장비 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|장비 이름|
+|device_category|INTEGER|장비 카테고리 idx|
+|model_number|STRING|장비 모델 번호|
+|serial_number|STRING|장비 시리얼 번호|
+|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
+|live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 갱신시간|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /devices
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 장비 정보 수정 PUT /devices/{device_idx}
+
+**Request Parameters**
+
+ 장비 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|장비 이름|
+|device_category|INTEGER|장비 카테고리 idx|
+|model_number|STRING|장비 모델 번호|
+|serial_number|STRING|장비 시리얼 번호|
+|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
+|live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 갱신시간|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /devices/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 장비 정보 삭제 DELETE /devices/{device_idx}
+
+**Request Parameters**
+
+ 장비 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /devices/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+### 장비 카테고리 리스트 조회 GET /devices/categories
+
+**Request Parameters**
+
+장비 카테고리 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 카테고리 idx|
+|name|STRING|장비 카테고리 명|
+
+**성공 예제**
+
+```json
+GET /devices/categories
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "라즈베리파이",
+   },
+  ]
+}
+```
+
+### 장비 카테고리 정보 조회 GET /devices/categories/{category_idx}
+
+**Request Parameters**
+
+ 장비 카테고리 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+|idx|INTEGER|장비 카테고리 idx|
+|name|STRING|장비 카테고리 명|
+|model_number|STRING|카테고리에 포함되는 장비 모델 번호|
+
+**성공 예제**
+
+```json
+GET /devices/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "라즈베리파이",
+    "model_number" : "IP-1234"
+   }
+}
+```
+
+### 장비 카테고리 등록 POST /devices/categories
+
+**Request Parameters**
+
+ 장비 카테고리 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|장비 카테고리 명|
+|model_number|STRING|카테고리에 포함되는 장비 모델 번호|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 카테고리 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /devices/categories
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 장비 카테고리 정보 수정 PUT /devices/categories/{category_idx}
+
+**Request Parameters**
+
+ 장비 카테고리 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|장비 카테고리 명|
+|model_number|STRING|카테고리에 포함되는 장비 모델 번호|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /devices/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 장비 카테고리 정보 삭제 DELETE /devices/categories/{category_idx}
+
+**Request Parameters**
+
+ 장비 카테고리 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /devices/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
 
 ### 전체 장비 개수 조회 GET /devices/count
 
