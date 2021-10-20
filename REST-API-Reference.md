@@ -142,6 +142,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
+|network|INTEGER|장비 네트워크 카테고리|
+|network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -183,6 +185,8 @@ GET /devices?category=1&os=linux&environment=1&page=1&limit=20
     "category_name" : "라즈베리파이",
     "environment" : 1,
     "environment_name" : "계산대",
+    "network" : 2,
+    "network_name" : "LAN",
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -234,6 +238,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
+|network|INTEGER|장비 네트워크 카테고리|
+|network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -259,6 +265,8 @@ GET /devices/1
     "category_name" : "라즈베리파이",
     "environment" : 1,
     "environment_name" : "계산대",
+    "network" : 2,
+    "network_name" : "LAN",
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -282,6 +290,7 @@ GET /devices/1
 |name|STRING|장비 이름, [a-zA-Z0-9]* ex) "Device1"|
 |category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) null or  장비 카테고리 Idx|
 |environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) null or 장비 환경구성 Idx|
+|network|INTEGER|장비 네트워크 카테고리 종류 선택, [0-9]* ex) null or 장비 네트워크 카테고리 Idx|
 |model_number|STRING|장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 |serial_number|STRING|장비 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
 |ip|STRING|장비 IP 주소, (?:(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?) ex) 111.222.111.222|
@@ -307,6 +316,7 @@ POST /devices
     "name" : "Device1",
     "category" : 1,
     "environment" : 1,
+    "network" : 1,
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -337,6 +347,7 @@ POST /devices
 |name|STRING|장비 이름, [a-zA-Z0-9]* ex) "Device1"|
 |category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) null or 장비 카테고리 Idx|
 |environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) null or 장비 환경구성 Idx|
+|network|INTEGER|장비 네트워크 카테고리 종류 선택, [0-9]* ex) null or 장비 네트워크 카테고리 Idx|
 |model_number|STRING|장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 |serial_number|STRING|장비 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
 |ip|STRING|장비 IP 주소, (?:(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?) ex) 111.222.111.222|
@@ -362,6 +373,7 @@ PUT /devices/1
     "name" : "Device1",
     "category" : 1,
     "environment" : 1,
+    "network" : 1,
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -823,6 +835,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
+|network|INTEGER|장비 네트워크 카테고리|
+|network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -848,6 +862,8 @@ GET /devices/unregistered?page=1&limit=20
     "category_name" : null,
     "environment" : null,
     "environment_name" : null,
+    "network" : 2,
+    "network_name" : "LAN",
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -1285,7 +1301,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|대응 정책 고유 idx|
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
-|code|STRING|대응 정책 분류 코드|
 |version|STRING|대응 정책 버전|
 |apply_path|STRING|대응 정책 적용 파일 경로|
 |release_path|STRING|대응 정책 해제 파일 경로|
@@ -1308,7 +1323,6 @@ GET /devices/1/policies/recommand
         "version" : "1.1",
         "security" : 1,
         "security_name" : "SQL Injection",
-        "code" : "ABC",
         "apply_path" : "/policy/apply/1",
         "release_path" : "/policy/release/1",
     },
@@ -1319,7 +1333,6 @@ GET /devices/1/policies/recommand
         "version" : "1.1",
         "security" : 2,
         "security_name" : "Web Shell",
-        "code" : "ABC",
         "apply_path" : "/policy/apply/2",
         "release_path" : "/policy/release/2",
     },
@@ -2222,7 +2235,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|대응 정책 고유 idx|
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
-|code|STRING|대응 정책 분류 코드|
 |version|STRING|대응 정책 버전|
 |apply_path|STRING|대응 정책 적용 파일 경로|
 |release_path|STRING|대응 정책 해제 파일 경로|
@@ -2247,7 +2259,6 @@ GET /policies?page=1&limig=20
         "version" : "1.1",
         "security" : 1,
         "security_name" : "SQL Injection",
-        "code" : "ABC",
         "apply_path" : "/policy/apply/1",
         "release_path" : "/policy/release/1",
         "activate" : [
@@ -2258,6 +2269,8 @@ GET /policies?page=1&limig=20
                 "category_name" : "라즈베리파이",
                 "environment" : 1,
                 "environment_name" : "계산대",
+                "network" : 2,
+                "network_name" : "LAN",
                 "model_number" : "IP-1234",
                 "serial_number" : "1234567890",
                 "ip" : "192.168.0.1",
@@ -2276,6 +2289,8 @@ GET /policies?page=1&limig=20
                 "category_name" : "라즈베리파이",
                 "environment" : 1,
                 "environment_name" : "계산대",
+                "network" : 2,
+                "network_name" : "LAN",
                 "model_number" : "IP-1234",
                 "serial_number" : "1234567890",
                 "ip" : "192.168.0.1",
@@ -2310,7 +2325,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|대응 정책 고유 idx|
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
-|code|STRING|대응 정책 분류 코드|
 |version|STRING|대응 정책 버전|
 |apply_path|STRING|대응 정책 적용 파일 경로|
 |release_path|STRING|대응 정책 해제 파일 경로|
@@ -2332,7 +2346,6 @@ GET /policies/1
         "version" : "1.1",
         "security" : 1,
         "security_name" : "SQL Injection",
-        "code" : "ABC",
         "apply_path" : "/policy/apply/1",
         "release_path" : "/policy/release/1",
     },
@@ -2349,7 +2362,6 @@ GET /policies/1
 |-|-|-|
 |name|STRING|대응 정책 이름, [a-zA-Z0-9가-힣]* ex) "대응정책1"|
 |description|STRING|대응 정책 설명, [a-zA-Z0-9가-힣]* ex) "대응정책 설명입니다."|
-|code|STRING|대응 정책 분류 코드, [a-zA-Z0-9]* ex) "CD123"|
 |version|STRING|대응 정책 버전, [0-9].[0-9] ex) "1.2"|
 |apply_path|STRING|대응 정책 적용 파일 경로, ex) "/policy/apply/1"|
 |release_path|STRING|대응 정책 해제 파일 경로, ex) "/policy/release/1"|
@@ -2373,7 +2385,6 @@ POST /policies
     "description" : "대응 정책 설명입니다.",
     "version" : "1.1",
     "security" : 1,
-    "code" : "ABC",
     "apply_path" : "/policy/apply/1",
     "release_path" : "/policy/release/1",
 },
@@ -2398,7 +2409,6 @@ POST /policies
 |-|-|-|
 |name|STRING|대응 정책 이름, [a-zA-Z0-9가-힣]* ex) "대응정책1"|
 |description|STRING|대응 정책 설명, [a-zA-Z0-9가-힣]* ex) "대응정책 설명입니다."|
-|code|STRING|대응 정책 분류 코드, [a-zA-Z0-9]* ex) "CD123"|
 |version|STRING|대응 정책 버전, [0-9].[0-9] ex) "1.2"|
 |apply_path|STRING|대응 정책 적용 파일 경로, ex) "/policy/apply/1"|
 |release_path|STRING|대응 정책 해제 파일 경로, ex) "/policy/release/1"|
@@ -2422,7 +2432,6 @@ PUT /policies/1
     "description" : "대응 정책 설명입니다.",
     "version" : "1.1",
     "security" : 1,
-    "code" : "ABC",
     "apply_path" : "/policy/apply/1",
     "release_path" : "/policy/release/1",
 },
@@ -2586,6 +2595,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
+|network|INTEGER|장비 네트워크 카테고리|
+|network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -2611,6 +2622,8 @@ GET /policies/1/devices
         "category_name" : "라즈베리파이",
         "environment" : 1,
         "environment_name" : "계산대",
+        "network" : 2,
+        "network_name" : "LAN",        
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -2627,6 +2640,8 @@ GET /policies/1/devices
         "category_name" : "라즈베리파이",
         "environment" : 1,
         "environment_name" : "계산대",
+        "network" : 2,
+        "network_name" : "LAN",              
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -2697,6 +2712,8 @@ GET /checklists?page=1&limit=20
             "category_name" : "라즈베리파이",
             "environment" : 1,
             "environment_name" : "계산대",
+            "network" : 2,
+            "network_name" : "LAN",                  
             "model_number" : "IP-1234",
             "serial_number" : "1234567890",
             "ip" : "192.168.0.1",
@@ -2980,6 +2997,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
+|network|INTEGER|장비 네트워크 카테고리|
+|network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -3005,6 +3024,8 @@ GET /checklists/1/devices
         "category_name" : "라즈베리파이",
         "environment" : 1,
         "environment_name" : "계산대",
+        "network" : 2,
+        "network_name" : "LAN",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -3021,6 +3042,8 @@ GET /checklists/1/devices
         "category_name" : "라즈베리파이",
         "environment" : 1,
         "environment_name" : "계산대",
+        "network" : 2,
+        "network_name" : "LAN",        
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -3053,7 +3076,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|대응 정책 고유 idx|
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
-|code|STRING|대응 정책 분류 코드|
 |version|STRING|대응 정책 버전|
 |apply_path|STRING|대응 정책 적용 파일 경로|
 |release_path|STRING|대응 정책 해제 파일 경로|
@@ -3076,7 +3098,6 @@ GET /checklists/1/policies
         "version" : "1.1",
         "security" : 1,
         "security_name" : "SQL Injection",
-        "code" : "ABC",
         "apply_path" : "/policy/apply/1",
         "release_path" : "/policy/release/1",
     },
@@ -3087,7 +3108,6 @@ GET /checklists/1/policies
         "version" : "1.1",
         "security" : 1,
         "security_name" : "SQL Injection",
-        "code" : "ABC",
         "apply_path" : "/policy/apply/1",
         "release_path" : "/policy/release/1",
     }
@@ -3115,7 +3135,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |checklist|INTEGER|체크리스트 항목 idx|
 |checklist_name|STRING|체크리스트 항목명|
 |device|INTEGER|장비 idx|
-|device|STRING|장비 이름|
+|device_name|STRING|장비 이름|
 |step1|BOOLEAN|체크리스트 1단계 수행 결과|
 |step2|BOOLEAN|체크리스트 2단계 수행 결과|
 |step3|BOOLEAN|체크리스트 3단계 수행 결과|
@@ -3182,7 +3202,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |checklist|INTEGER|체크리스트 항목 idx|
 |checklist_name|STRING|체크리스트 항목명|
 |device|INTEGER|장비 idx|
-|device|STRING|장비 이름|
+|device_name|STRING|장비 이름|
 |step1|BOOLEAN|체크리스트 1단계 수행 결과|
 |step2|BOOLEAN|체크리스트 2단계 수행 결과|
 |step3|BOOLEAN|체크리스트 3단계 수행 결과|
