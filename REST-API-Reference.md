@@ -158,6 +158,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |modules.device_name|STRING|소속된 장비 이름|
 |modules.category|INTEGER|모듈 카테고리 idx|
 |modules.category_name|STRING|모듈 카테고리명|
+|modules.category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |modules.model_number|STRING|모듈 모델 번호|
 |modules.serial_number|STRING|모듈 시리얼 번호|
 |modules.network|INTEGER|모듈 네트워크 카테고리 idx|
@@ -203,6 +204,7 @@ GET /devices?category=1&os=linux&environment=1&page=1&limit=20
             "device_name" : "Device1",
             "category" : 1,
             "category_name" : "화제경보기",
+            "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
             "model_number" : "IP-1234",
             "serial_number" : "1234567890",
             "network" : 2,
@@ -900,6 +902,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
+|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리|
@@ -922,6 +925,7 @@ GET /devices/1/modules?page=1&limit=20
         "device_name" : "Device1",
         "category" : 1,
         "category_name" : "화제경보기",
+        "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
@@ -1570,6 +1574,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
+|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리|
@@ -1592,6 +1597,7 @@ GET /modules?page=1&limit=20
         "device_name" : "Device1",
         "category" : 1,
         "category_name" : "화제경보기",
+        "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
@@ -1624,6 +1630,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
+|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리|
@@ -1646,6 +1653,7 @@ GET /modules/1
         "device_name" : "Device1",
         "category" : 1,
         "category_name" : "화제경보기",
+        "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
@@ -1798,6 +1806,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |idx|INTEGER|모듈 카테고리 idx|
 |name|STRING|모듈 카테고리 명|
+|senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 
 **성공 예제**
 
@@ -1811,6 +1820,7 @@ GET /modules/categories
    { 
     "idx" : 1,
     "name" : "온도감지센서",
+    "senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
    },
   ]
 }
@@ -1836,6 +1846,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|모듈 카테고리 idx|
 |name|STRING|모듈 카테고리 명|
 |model_number|STRING|카테고리에 포함되는 모듈 모델 번호|
+|senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 
 **성공 예제**
 
@@ -1848,7 +1859,8 @@ GET /modules/categories/1
  "outputs" : { 
     "idx" : 1,
     "name" : "온도감지센서",
-    "model_number" : "IP-1234"
+    "model_number" : "IP-1234",
+    "senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
    }
 }
 ```
@@ -1863,6 +1875,7 @@ GET /modules/categories/1
 |-|-|-|
 |name|STRING|모듈 카테고리 명, [a-zA-Z0-9가-힣]* ex) "온도감지센서"|
 |model_number|STRING|카테고리에 포함되는 모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
+|senses|STRING|카테고리가 표현가능한 감각리스트, json형식으로 제공, [a-zA-Z0-9가-힣]* ex) "{sensor : [{"name" : "시각"}, {"name" : "청각"}]}"
 
 **Response Parameters**
 
@@ -1902,6 +1915,7 @@ POST /modules/categories
 |-|-|-|
 |name|STRING|모듈 카테고리 명, [a-zA-Z0-9가-힣]* ex) "온도감지센서"|
 |model_number|STRING|카테고리에 포함되는 모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
+|senses|STRING|카테고리가 표현가능한 감각리스트, json형식으로 제공, [a-zA-Z0-9가-힣]* ex) "{sensor : [{"name" : "시각"}, {"name" : "청각"}]}"
 
 **Response Parameters**
 
@@ -2016,6 +2030,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
+|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리|
@@ -2039,6 +2054,7 @@ GET /modules/unregistered?page=1&limit=20
         "device_name" : "Device1",
         "category" : null,
         "category_name" : null,
+        "category_senses" : null,
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
