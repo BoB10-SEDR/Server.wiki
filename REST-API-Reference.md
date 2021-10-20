@@ -123,9 +123,9 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|장비 고유 idx|
 |name|STRING|장비 이름|
 |category|INTEGER|장비 카테고리 idx|
-|category_name|INTEGER|장비 카테고리 명|
+|category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
-|environment_name|INTEGER|장비 환경구성명|
+|environment_name|STRING|장비 환경구성명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -139,11 +139,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |modules.device|INTEGER|소속된 장비 idx|
 |modules.device_name|STRING|소속된 장비 이름|
 |modules.category|INTEGER|모듈 카테고리 idx|
-|modules.category_name|INTEGER|모듈 카테고리명|
+|modules.category_name|STRING|모듈 카테고리명|
 |modules.model_number|STRING|모듈 모델 번호|
 |modules.serial_number|STRING|모듈 시리얼 번호|
 |modules.network|INTEGER|모듈 네트워크 카테고리 idx|
-|modules.network|INTEGER|모듈 네트워크 카테고리명|
+|modules.network_name|STRING|모듈 네트워크 카테고리명|
 |modules.mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
 |modules.update_time|TIMESTAMP|모듈 정보 갱신시간|
 
@@ -215,9 +215,9 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|장비 고유 idx|
 |name|STRING|장비 이름|
 |category|INTEGER|장비 카테고리 idx|
-|category_name|INTEGER|장비 카테고리 명|
+|category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
-|environment_name|INTEGER|장비 환경구성명|
+|environment_name|STRING|장비 환경구성명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -757,7 +757,7 @@ DELETE /devices/environments/1
 
 |Filed|Type|Description|
 |-|-|-|
-|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
 
 **Response Parameters**
 
@@ -770,7 +770,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-GET /devices/count?device_environment=1
+GET /devices/count
+GET /devices/count?environment=1
 
 {
  "message" : "SUCCESS",
@@ -790,8 +791,8 @@ GET /devices/count?device_environment=1
 
 |Filed|Type|Description|
 |-|-|-|
-|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
-|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+|page|INTEGER|페이지 선택 [0-9]* ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 [0-9]{1,3} ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -801,7 +802,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |idx|INTEGER|장비 고유 idx|
 |name|STRING|장비 이름|
-|device_category|INTEGER|장비 카테고리 idx|
+|category|INTEGER|장비 카테고리 idx|
+|category_name|STRING|장비 카테고리 명|
+|environment|INTEGER|장비 환경구성 idx|
+|environment_name|STRING|장비 환경구성명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -809,13 +813,12 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
 |os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
-|update_time|TIMESTAMP|장비 갱신시간|
 
 
 **성공 예제**
 
 ```json
-GET /devices/unregistered?page=1&limig=20
+GET /devices/unregistered?page=1&limit=20
 
 {
  "message" : "SUCCESS",
@@ -824,7 +827,10 @@ GET /devices/unregistered?page=1&limig=20
    { 
     "idx" : 1,
     "name" : "Device1",
-    "device_category" : null,
+    "category" : null,
+    "category_name" : null,
+    "environment" : null,
+    "environment_name" : null,
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -847,8 +853,8 @@ GET /devices/unregistered?page=1&limig=20
 
 |Filed|Type|Description|
 |-|-|-|
-|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
-|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+|page|INTEGER|페이지 선택 [0-9]* ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 [0-9]{1,3} ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -857,35 +863,38 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|모듈 고유 idx|
-|device_idx|INTEGER|소속된 장비 idx|
+|device|INTEGER|소속된 장비 idx|
 |device_name|STRING|소속된 장비 이름|
-|module_category|INTEGER|모듈 카테고리 idx|
+|category|INTEGER|모듈 카테고리 idx|
+|category_name|STRING|모듈 카테고리명|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network_category|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리|
+|network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
-|update_time|TIMESTAMP|모듈 갱신시간|
-
+|update_time|TIMESTAMP|모듈 정보 갱신시간|
 
 **성공 예제**
 
 ```json
-GET /devices/1/modules?page=1&limig=20
+GET /devices/1/modules?page=1&limit=20
 
 {
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : [
    { 
-    "idx" : 1,
-    "device_idx" : 1,
-    "device_name" : "Device1",
-    "module_category" : 1,
-    "model_number" : "IP-1234",
-    "serial_number" : "1234567890",
-    "network_category" : 2,
-    "mac" : "AA:BB:CC:DD:EE:FF",
-    "update_time" : "2021-10-20 22:22:22",
+        "idx" : 1,
+        "device" : 1,
+        "device_name" : "Device1",
+        "category" : 1,
+        "category_name" : "화제경보기",
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "network" : 2,
+        "network_name" : "LAN",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "update_time" : "2021-10-20 22:22:22",
    },
   ]
 }
@@ -899,9 +908,9 @@ GET /devices/1/modules?page=1&limig=20
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
-|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -916,8 +925,9 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-GET /devices/logs/count?device_enviroment=1
-GET /devices/logs/count?start_date=2020-01-01&end_date=2020-12-31
+GET /devices/logs/count?enviroment=1
+GET /devices/logs/count?start=2020-01-01&end=2020-12-31
+GET /devices/logs/count?enviroment=1&start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -938,8 +948,8 @@ GET /devices/logs/count?start_date=2020-01-01&end_date=2020-12-31
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -955,7 +965,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 GET /devices/1/logs/count
-GET /devices/1/logs/count?start_date=2020-01-01&end_date=2020-12-31
+GET /devices/1/logs/count?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -976,9 +986,9 @@ GET /devices/1/logs/count?start_date=2020-01-01&end_date=2020-12-31
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
-|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -986,20 +996,25 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
-|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
-|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+|security_name|STRING|보안 카테고리명 ex) "SQL INJECTION"|
+|log_count|INTEGER|보안 카테고리별 로그 수 ex) 30개|
+|log_percent|STRING|보안 카테고리별 로그 비율, 전체 공격 로그 기준 ex) 30개|
 
 **성공 예제**
 
 ```json
-GET /devices/logs/attack?device_environment=1
-GET /devices/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+GET /devices/logs/attack?environment=1
+GET /devices/logs/attack?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : [
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
     { 
         "security_name" : "SQL Injection" ,
         "log_count" : 20 ,
@@ -1017,8 +1032,9 @@ GET /devices/logs/attack?start_date=2020-01-01&end_date=2020-12-31
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+
 
 **Response Parameters**
 
@@ -1026,15 +1042,15 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
-|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
-|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+|security_name|STRING|보안 카테고리명 ex) "SQL INJECTION"|
+|log_count|INTEGER|보안 카테고리별 로그 수 ex) 30개|
+|log_percent|STRING|보안 카테고리별 로그 비율, 전체 공격 로그 기준 ex) 30개|
 
 **성공 예제**
 
 ```json
 GET /devices/1/logs/attack
-GET /devices/1/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+GET /devices/1/logs/attack?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -1073,7 +1089,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
 |version|STRING|대응 정책 버전|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
 |activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
 |activate_date|TIMESTAMP|대응 정책 활성화 날짜|
 |inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
@@ -1092,7 +1109,8 @@ GET /devices/1/policies
         "name" : "대응 정책1",
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
-        "securiity_category" : 1,
+        "security" : 1,
+        "security_name" : "SQL Injection",
         "activate" : true,
         "activate_date" : "2020-10-21",
         "inactivate_date" : null,
@@ -1103,6 +1121,7 @@ GET /devices/1/policies
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
         "securiity_category" : 2,
+        "security_name" : "Web Shell",
         "activate" : false,
         "activate_date" : "2020-10-21",
         "inactivate_date" : "2020-11-21",
@@ -1130,7 +1149,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
 |version|STRING|대응 정책 버전|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
 |activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
 |activate_date|TIMESTAMP|대응 정책 활성화 날짜|
 |inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
@@ -1149,7 +1169,8 @@ GET /devices/1/policies/activate
         "name" : "대응 정책1",
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
-        "securiity_category" : 1,
+        "security" : 1,
+        "security_name" : "SQL Injection",
         "activate" : true,
         "activate_date" : "2020-10-21",
         "inactivate_date" : null,
@@ -1159,7 +1180,8 @@ GET /devices/1/policies/activate
         "name" : "대응 정책2",
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
-        "securiity_category" : 2,
+        "security" : 2,
+        "security_name" : "Web Shell",
         "activate" : true,
         "activate_date" : "2020-12-21",
         "inactivate_date" : "2020-11-21",
@@ -1187,7 +1209,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
 |version|STRING|대응 정책 버전|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
 |activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
 |activate_date|TIMESTAMP|대응 정책 활성화 날짜|
 |inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
@@ -1206,17 +1229,19 @@ GET /devices/1/policies/inactivate
         "name" : "대응 정책1",
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
-        "securiity_category" : 1,
+        "security" : 1,
+        "security_name" : "SQL Injection",
         "activate" : false,
         "activate_date" : "2020-10-21",
-        "inactivate_date" : "2020-12-11",
+        "inactivate_date" : null,
     },
     { 
         "idx" : 2,
         "name" : "대응 정책2",
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
-        "securiity_category" : 2,
+        "security" : 2,
+        "security_name" : "Web Shell",
         "activate" : false,
         "activate_date" : "2020-10-21",
         "inactivate_date" : "2020-11-21",
@@ -1243,11 +1268,12 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|대응 정책 고유 idx|
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
 |version|STRING|대응 정책 버전|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
-|activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
-|activate_date|TIMESTAMP|대응 정책 활성화 날짜|
-|inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
 
 **성공 예제**
 
@@ -1263,7 +1289,8 @@ GET /devices/1/policies/recommand
         "name" : "대응 정책1",
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
-        "securiity_category" : 1,
+        "security" : 1,
+        "security_name" : "SQL Injection",
         "code" : "ABC",
         "apply_path" : "/policy/apply/1",
         "release_path" : "/policy/release/1",
@@ -1273,7 +1300,8 @@ GET /devices/1/policies/recommand
         "name" : "대응 정책2",
         "description" : "대응 정책 설명입니다.",
         "version" : "1.1",
-        "securiity_category" : 2,
+        "security" : 2,
+        "security_name" : "Web Shell",
         "code" : "ABC",
         "apply_path" : "/policy/apply/2",
         "release_path" : "/policy/release/2",
@@ -1290,7 +1318,7 @@ GET /devices/1/policies/recommand
 
 |Filed|Type|Description|
 |-|-|-|
-|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
 
 **Response Parameters**
 
@@ -1301,21 +1329,21 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |event_code|STRING|이벤트 코드|
 |description|STRING|로그 설명|
 |category|STRING|카테고리 분류 (장비에서 발생한 로그인지, 네트워크에서 발생한 로그인지) ex) Device, Network|
-|device_idx|INTEGER|로그를 발생한 장비 idx|
+|device|INTEGER|로그를 발생한 장비 idx|
 |device_name|STRING|로그를 발생한 장비 name|
-|module_idx|INTEGER|로그를 발생한 모듈 idx|
+|module|INTEGER|로그를 발생한 모듈 idx|
 |module_name|STRING|로그를 발생한 모듈 name|
 |five_senses|STRING|오감 분류 ex) 시각, 촉각, 미각, 청각, 후각|
 |environment|STRING|로그가 발생한 환경 ex) Agent, Web, Server|
 |original_log|STRING|원본 로그 데이터|
 |create_time|TIMESTAMP|로그가 발생한 시간|
-|security_category_idx|STRING|로그의 공격 유형, 공격이 아니면 null|
-|security_category_name|STRING|로그의 공격 유형 이름| 
+|security|STRING|로그의 보안 카테고리 idx, 공격이 아니면 null|
+|security_name|STRING|로그의 보안 카테고리명| 
 
 **성공 예제**
 
 ```json
-GET /devices/logs?device_environment=1
+GET /devices/logs?environment=1
 
 {
  "message" : "SUCCESS",
@@ -1325,31 +1353,31 @@ GET /devices/logs?device_environment=1
         "event_code" : "AABBCC",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
-        "device_idx" : 1,
+        "device" : 1,
         "device_name" : "장비 1",
-        "module_idx" : 1,
+        "module" : 1,
         "module_name" : "모듈 1",
         "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
-        "security_category_idx" : 1,
-        "security_category_name" : "SQL Injection"
+        "security" : 1,
+        "security_name" : "SQL Injection"
     },
     { 
         "event_code" : "DDEEFF",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
-        "device_idx" : 2,
+        "device" : 2,
         "device_name" : "장비 2",
-        "module_idx" : null,
+        "module" : null,
         "module_name" : null,
         "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
-        "security_category_idx" : null,
-        "security_category_name" : null
+        "security" : null,
+        "security_name" : null
     },
  ]
 }
@@ -1373,16 +1401,16 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |event_code|STRING|이벤트 코드|
 |description|STRING|로그 설명|
 |category|STRING|카테고리 분류 (장비에서 발생한 로그인지, 네트워크에서 발생한 로그인지) ex) Device, Network|
-|device_idx|INTEGER|로그를 발생한 장비 idx|
+|device|INTEGER|로그를 발생한 장비 idx|
 |device_name|STRING|로그를 발생한 장비 name|
-|module_idx|INTEGER|로그를 발생한 모듈 idx|
+|module|INTEGER|로그를 발생한 모듈 idx|
 |module_name|STRING|로그를 발생한 모듈 name|
 |five_senses|STRING|오감 분류 ex) 시각, 촉각, 미각, 청각, 후각|
 |environment|STRING|로그가 발생한 환경 ex) Agent, Web, Server|
 |original_log|STRING|원본 로그 데이터|
 |create_time|TIMESTAMP|로그가 발생한 시간|
-|security_category_idx|STRING|로그의 공격 유형, 공격이 아니면 null|
-|security_category_name|STRING|로그의 공격 유형 이름| 
+|security|STRING|로그의 보안 카테고리 idx, 공격이 아니면 null|
+|security_name|STRING|로그의 보안 카테고리명| 
 
 **성공 예제**
 
@@ -1397,31 +1425,31 @@ GET /devices/1/logs
         "event_code" : "AABBCC",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
-        "device_idx" : 1,
+        "device" : 1,
         "device_name" : "장비 1",
-        "module_idx" : 1,
+        "module" : 1,
         "module_name" : "모듈 1",
         "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
-        "security_category_idx" : 1,
-        "security_category_name" : "SQL Injection"
+        "security" : 1,
+        "security_name" : "SQL Injection"
     },
     { 
         "event_code" : "DDEEFF",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
-        "device_idx" : 1,
+        "device" : 1,
         "device_name" : "장비 1",
-        "module_idx" : null,
+        "module" : null,
         "module_name" : null,
         "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
-        "security_category_idx" : null,
-        "security_category_name" : null
+        "security" : null,
+        "security_name" : null
     },
  ]
 }
@@ -1442,9 +1470,9 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|idx|STRING|체크리스트 idx|
-|security_category_idx|STRING|공격 유형 idx|
-|security_category_name|STRING|공격 유형 이름|
+|idx|INTEGER|체크리스트 idx|
+|security|INTEGER|보안 카테고리 idx|
+|security_name|STRING|보안 카테고리명|
 |name|STRING|체크리스트 이름|
 |description|STRING|체크리스트 설명|
 |step1|STRING|체크리스트 1단계 상세 정보|
@@ -1464,8 +1492,8 @@ GET /devices/1/checklists
  "outputs" : [
     { 
         "idx" : 1,
-        "security_category_idx" : 1,
-        "security_category_name" : "SQL Injection",
+        "security" : 1,
+        "security_name" : "SQL Injection",
         "name" : "체크리스트1",
         "description" : "체크리스트 상세 설명",
         "step1" : "체크리스트 1단계 상세 설명",
@@ -1476,8 +1504,8 @@ GET /devices/1/checklists
     },
     { 
         "idx" : 2,
-        "security_category_idx" : 1,
-        "security_category_name" : "SQL Injection",
+        "security" : 1,
+        "security_name" : "SQL Injection",
         "name" : "체크리스트2",
         "description" : "체크리스트 상세 설명",
         "step1" : "체크리스트 1단계 상세 설명",
