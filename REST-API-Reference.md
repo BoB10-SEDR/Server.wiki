@@ -83,6 +83,7 @@
 |**POST** /checklists/{checklist_idx}/activate|[점검 항목 테스트](#점검-항목-테스트-post-checklistschecklist_idxactivate)|
 |**GET** /checklists/{checklist_idx}/download|[점검 항목 파일 다운로드](#점검-항목-파일-다운로드-get-checklistschecklist_idxdownload)|
 |**GET** /checklists/{checklist_idx}/devices|[점검 항목별 적용가능한 장비 리스트 조회](#점검-항목별-적용가능한-장비-리스트-조회-get-checklistschecklist_idxdevices)|
+|**GET** /checklists/{checklist_idx}/policies|[점검 항목별 적용가능한 대응 정책 리스트 조회](#점검-항목별-적용가능한-대응-정책-리스트-조회-get-checklistschecklist_idxpolicies)|
 |**GET** /checklists/logs|[점검 항목 로그 리스트 조회](#점검-항목-로그-리스트-조회-get-checklistslogs)|
 |**GET** /checklists/logs/{logs_idx}|[점검 항목 로그 정보 조회](#점검-항목-로그-정보-조회-get-checklistslogslog_idx)|
 
@@ -3028,6 +3029,67 @@ GET /checklists/1/devices
         "os" : "linux",
         "live" : true,
         "update_time" : "2021-10-20 22:22:22",
+    }
+ ]
+}
+```
+
+### 점검 항목별 적용가능한 대응 정책 리스트 조회 GET /checklists/{checklist_idx}/policies
+
+**Request Parameters**
+
+ 점검 항목별 적용가능한 대응 정책 리스트 조회를 수행한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
+|version|STRING|대응 정책 버전|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
+
+**성공 예제**
+
+```json
+GET /checklists/1/policies
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "security" : 1,
+        "security_name" : "SQL Injection",
+        "code" : "ABC",
+        "apply_path" : "/policy/apply/1",
+        "release_path" : "/policy/release/1",
+    },
+    { 
+        "idx" : 2,
+        "name" : "대응 정책2",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "security" : 1,
+        "security_name" : "SQL Injection",
+        "code" : "ABC",
+        "apply_path" : "/policy/apply/1",
+        "release_path" : "/policy/release/1",
     }
  ]
 }
