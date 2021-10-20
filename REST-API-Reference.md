@@ -108,11 +108,11 @@
 
 |Filed|Type|Description|
 |-|-|-|
-|device_category|INTEGER|장비 카테고리 종류 선택 ex) 전체 : 0 or None, 장비 카테고리 ID|
-|os_category|string|장비 운영체제 종류 선택 ex) 전체 : None or Null, os 종류|
-|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
-|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
-|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+|category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) 전체 : 0 or None, 장비 카테고리 Idx|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
+|os|STRING|장비 운영체제 종류 선택 [a-zA-Z0-9]* ex) 전체 : None or Null, os 종류|
+|page|INTEGER|페이지 선택 [0-9]* ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 [0-9]{1,3} ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -122,8 +122,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |idx|INTEGER|장비 고유 idx|
 |name|STRING|장비 이름|
-|device_category|INTEGER|장비 카테고리 idx|
-|device_environment|INTEGER|장비 환경구성 idx|
+|category|INTEGER|장비 카테고리 idx|
+|category_name|INTEGER|장비 카테고리 명|
+|environment|INTEGER|장비 환경구성 idx|
+|environment_name|INTEGER|장비 환경구성명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -131,26 +133,28 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
 |os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
-|update_time|TIMESTAMP|장비 갱신시간|
+|log_count|INTEGER|장비 전체 로그 개수|
+|update_time|TIMESTAMP|장비 정보 갱신시간|
 |modules.idx|INTEGER|모듈 고유 idx|
-|modules.device_idx|INTEGER|소속된 장비 idx|
+|modules.device|INTEGER|소속된 장비 idx|
 |modules.device_name|STRING|소속된 장비 이름|
-|modules.module_category|INTEGER|모듈 카테고리 idx|
+|modules.category|INTEGER|모듈 카테고리 idx|
+|modules.category_name|INTEGER|모듈 카테고리명|
 |modules.model_number|STRING|모듈 모델 번호|
 |modules.serial_number|STRING|모듈 시리얼 번호|
-|modules.network_category|INTEGER|모듈 네트워크 카테고리|
+|modules.network|INTEGER|모듈 네트워크 카테고리 idx|
+|modules.network|INTEGER|모듈 네트워크 카테고리명|
 |modules.mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
-|modules.update_time|TIMESTAMP|모듈 갱신시간|
-
+|modules.update_time|TIMESTAMP|모듈 정보 갱신시간|
 
 **성공 예제**
 
 ```json
 GET /devices?page=1&limig=20
-GET /devices?device_category=1&page=1&limit=20
-GET /devices?os_category=linux&page=1&limit=20
-GET /devices?device_environment=1&page=1&limit=20
-GET /devices?device_category=1&os_category=linux&page=1&limit=20
+GET /devices?category=1&page=1&limit=20
+GET /devices?os=linux&page=1&limit=20
+GET /devices?environment=1&page=1&limit=20
+GET /devices?category=1&os=linux&environment=1&page=1&limit=20
 
 {
  "message" : "SUCCESS",
@@ -159,8 +163,10 @@ GET /devices?device_category=1&os_category=linux&page=1&limit=20
    { 
     "idx" : 1,
     "name" : "Device1",
-    "device_category" : 1,
-    "device_environment" : 1,
+    "category" : 1,
+    "category_name" : "라즈베리파이",
+    "environment" : 1,
+    "environment_name" : "계산대",
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -168,16 +174,19 @@ GET /devices?device_category=1&os_category=linux&page=1&limit=20
     "architecture" : "x86",
     "os" : "linux",
     "live" : true,
+    "log_count" : 11234,
     "update_time" : "2021-10-20 22:22:22",
     "modules" : [
         { 
             "idx" : 1,
-            "device_idx" : 1,
+            "device" : 1,
             "device_name" : "Device1",
-            "module_category" : 1,
+            "category" : 1,
+            "category_name" : "화제경보기",
             "model_number" : "IP-1234",
             "serial_number" : "1234567890",
-            "network_category" : 2,
+            "network" : 2,
+            "network_name" : "LAN",
             "mac" : "AA:BB:CC:DD:EE:FF",
             "update_time" : "2021-10-20 22:22:22",
         },
