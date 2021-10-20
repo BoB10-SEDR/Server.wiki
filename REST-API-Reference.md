@@ -240,6 +240,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
 |os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 정보 갱신시간|
 
 
 **성공 예제**
@@ -828,7 +829,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
 |os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
-
+|update_time|TIMESTAMP|장비 정보 갱신시간|
 
 **성공 예제**
 
@@ -2591,6 +2592,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
 |os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 정보 갱신시간|
 
 **성공 예제**
 
@@ -2984,6 +2986,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
 |os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 정보 갱신시간|
 
 **성공 예제**
 
