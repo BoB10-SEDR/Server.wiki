@@ -19,6 +19,11 @@
 |**POST** /devices/categories|[장비 카테고리 등록](#장비-카테고리-등록-post-devicescategories)|
 |**PUT** /devices/categories/{category_idx}|[장비 카테고리 정보 수정](#장비-카테고리-정보-수정-put-devicescategoriescategory_idx)|
 |**DELETE** /devices/categories/{category_idx}|[장비 카테고리 정보 삭제](#장비-카테고리-정보-삭제-delete-devicescategoriescategory_idx)|
+|**GET** /devices/environments|[장비 환경구성 리스트 조회](#장비-환경구성-리스트-조회-get-devicesenvironments)|
+|**GET** /devices/environments/{environment_idx}|[장비 환경구성 정보 조회](#장비-환경구성-정보-조회-get-devicesenvironmentsenvironment_idx)|
+|**POST** /devices/environments|[장비 환경구성 등록](#장비-환경구성-등록-post-devicesenvironments)|
+|**PUT** /devices/environments/{environment_idx}|[장비 환경구성 정보 수정](#장비-환경구성-정보-수정-put-devicesenvironmentsenvironment_idx)|
+|**DELETE** /devices/environments/{environment_idx}|[장비 환경구성 정보 삭제](#장비-환경구성-정보-삭제-delete-devicesenvironmentsenvironment_idx)|
 |**GET** /devices/count|[전체 장비 개수 조회](#전체-장비-개수-조회-get-devicescount)|
 |**GET** /devices/unregistered|[미등록 장비 리스트 조회](#미등록-장비-리스트-조회-get-devicesunregistered)|
 |**GET** /devices/{device_idx}/modules|[장비에 속한 모듈 리스트 조회](#장비에-속한-모듈-리스트-조회-get-devicesdevice_idxmodules)|
@@ -105,6 +110,7 @@
 |-|-|-|
 |device_category|INTEGER|장비 카테고리 종류 선택 ex) 전체 : 0 or None, 장비 카테고리 ID|
 |os_category|string|장비 운영체제 종류 선택 ex) 전체 : None or Null, os 종류|
+|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
 |page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
 |limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
 
@@ -117,6 +123,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|장비 고유 idx|
 |name|STRING|장비 이름|
 |device_category|INTEGER|장비 카테고리 idx|
+|device_environment|INTEGER|장비 환경구성 idx|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
@@ -140,9 +147,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 GET /devices?page=1&limig=20
-GET /devices?device_category=1&page=1&limig=20
-GET /devices?os_category=linux&page=1&limig=20
-GET /devices?device_category=1&os_category=linux&page=1&limig=20
+GET /devices?device_category=1&page=1&limit=20
+GET /devices?os_category=linux&page=1&limit=20
+GET /devices?device_environment=1&page=1&limit=20
+GET /devices?device_category=1&os_category=linux&page=1&limit=20
 
 {
  "message" : "SUCCESS",
@@ -152,6 +160,7 @@ GET /devices?device_category=1&os_category=linux&page=1&limig=20
     "idx" : 1,
     "name" : "Device1",
     "device_category" : 1,
+    "device_environment" : 1,
     "model_number" : "IP-1234",
     "serial_number" : "1234567890",
     "ip" : "192.168.0.1",
@@ -520,6 +529,175 @@ DELETE /devices/categories/1
 }
 ```
 
+### 장비 환경구성 리스트 조회 GET /devices/environments
+
+**Request Parameters**
+
+장비 환경구성 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 환경구성 idx|
+|name|STRING|장비 환경구성 명|
+
+**성공 예제**
+
+```json
+GET /devices/environments
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "계산대",
+   },
+  ]
+}
+```
+
+### 장비 환경구성 정보 조회 GET /devices/environments/{environment_idx}
+
+**Request Parameters**
+
+ 장비 환경구성 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+|idx|INTEGER|장비 환경구성 idx|
+|name|STRING|장비 환경구성 명|
+
+**성공 예제**
+
+```json
+GET /devices/environments/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "계산대",
+   }
+}
+```
+
+### 장비 환경구성 등록 POST /devices/environments
+
+**Request Parameters**
+
+ 장비 환경구성 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|장비 환경구성 명|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 환경구성 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /devices/environments
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 장비 환경구성 정보 수정 PUT /devices/environments/{environment_idx}
+
+**Request Parameters**
+
+ 장비 환경구성 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|장비 환경구성 명|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 환경구성 idx|
+
+
+**성공 예제**
+
+```json
+PUT /devices/environments/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 장비 환경구성 정보 삭제 DELETE /devices/environments/{environment_idx}
+
+**Request Parameters**
+
+ 장비 환경구성 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /devices/environments/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
 ### 전체 장비 개수 조회 GET /devices/count
 
 **Request Parameters**
@@ -528,7 +706,7 @@ DELETE /devices/categories/1
 
 |Filed|Type|Description|
 |-|-|-|
-|-|-|-|
+|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
 
 **Response Parameters**
 
@@ -541,7 +719,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-GET /devices/count
+GET /devices/count?device_environment=1
 
 {
  "message" : "SUCCESS",
@@ -672,6 +850,7 @@ GET /devices/1/modules?page=1&limig=20
 |-|-|-|
 |start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
 |end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
 
 **Response Parameters**
 
@@ -686,7 +865,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-GET /devices/logs/count
+GET /devices/logs/count?device_enviroment=1
 GET /devices/logs/count?start_date=2020-01-01&end_date=2020-12-31
 
 {
@@ -748,6 +927,7 @@ GET /devices/1/logs/count?start_date=2020-01-01&end_date=2020-12-31
 |-|-|-|
 |start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
 |end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
 
 **Response Parameters**
 
@@ -762,7 +942,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-GET /devices/logs/attack
+GET /devices/logs/attack?device_environment=1
 GET /devices/logs/attack?start_date=2020-01-01&end_date=2020-12-31
 
 {
@@ -1059,6 +1239,7 @@ GET /devices/1/policies/recommand
 
 |Filed|Type|Description|
 |-|-|-|
+|device_environment|INTEGER|장비 구성 종류 선택 ex) 전체 : 0 or None, 장비 구성 ID|
 
 **Response Parameters**
 
@@ -1083,7 +1264,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-GET /devices/logs
+GET /devices/logs?device_environment=1
 
 {
  "message" : "SUCCESS",
@@ -2934,7 +3115,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|configure_name|STRING|구성 이름|
+|environment_name|STRING|구성 이름|
 |total_count|INTEGER|전체 로그 수|
 
 **성공 예제**
@@ -2947,11 +3128,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
  "errors" : [],
  "outputs" : [
     { 
-        "configure_name" : "계산대",
+        "environment_name" : "계산대",
         "total_count" : 100,
     },
     { 
-        "configure_name" : "진열대",
+        "environment_name" : "진열대",
         "total_count" : 100,
     }
  ]
