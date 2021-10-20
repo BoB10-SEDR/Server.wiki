@@ -1,8 +1,12 @@
 # REST API Reference
 - Version : 1.0.0
 
+
+## 전제조건
+- api url 제일 앞은 "/v1 " 기본적으로 포함되어 있다.
+
 ## 메인
-### Summary
+### Device
 |Members|Descriptions|
 |-|-|
 |**GET** /devices|[전체 장비 리스트 조회](#전체-장비-리스트-조회-get-devices)|
@@ -28,8 +32,9 @@
 |**GET** /devices/{device_idx}/policies/recommand|[특정 장비에서 추천하는 대응 정책 리스트 조회](#특정-장비에서-추천하는-대응-정책-리스트-조회-get-devicesdevice_idxpoliciesrecommand)|
 |**GET** /devices/logs|[전체 장비의 로그 리스트 조회](#전체-장비의-로그-리스트-조회-get-deviceslogs)|
 |**GET** /devices/{device_idx}/logs|[특정 장비의 로그 리스트 조회](#특정-장비의-로그-리스트-조회-get-devicesdevice_idxlogs)|
+|**GET** /devices/{device_idx}/checklists|[특정 장비에 추천하는 점검 테스트 리스트 조회](#특정-장비에-추천하는-점검-테스트-리스트-조회-get-devicesdevice_idxchecklists)|
 
-### Summary
+### Module
 |Members|Descriptions|
 |-|-|
 |**GET** /modules|[전체 모듈 리스트 조회](#전체-모듈-리스트-조회-get-modules)|
@@ -49,7 +54,7 @@
 |**GET** /modules/logs/attack|[전체 모듈에서 발생되는 공격 유형별 로그 통계 조회](#전체-모듈에서-발생되는-공격-유형별-로그-통계-조회-get-moduleslogsattack)|
 |**GET** /modules/{module_idx}/logs/attack|[특정 모듈에서 발생되는 공격 유형별 로그 통계 조회](#특정-모듈에서-발생되는-공격-유형별-로그-통계-조회-get-modulesmodule_idxlogsattack)|
 
-### Summary
+### Policy
 |Members|Descriptions|
 |-|-|
 |**GET** /policies|[전체 대응 정책 리스트 조회](#전체-대응-정책-리스트-조회-get-policies)|
@@ -60,8 +65,9 @@
 |**POST** /policies/{policy_idx}/activate|[대응 정책 적용](#대응-정책-적용-post-policiespolicy_idxactivate)|
 |**POST** /policies/{policy_idx}/activate|[대응 정책 해제](#대응-정책-해제-post-policiespolicy_idxinactivate)|
 |**GET** /policies/{policy_idx}/download|[대응 정책 파일 다운로드](#대응-정책-파일-다운로드-get-policiespolicy_idxdownload)|
+|**GET** /policies/{policy_idx}/devices|[대응 정책별 적용가능한 장비 리스트 조회](#대응-정책별-적용가능한-장비-리스트-조회-get-policiespolicy_idxdevices)|
 
-### Summary
+### Checklist
 |Members|Descriptions|
 |-|-|
 |**GET** /checklists|[전체 점검 항목 리스트 조회](#전체-점검-항목-리스트-조회-get-checklists)|
@@ -71,6 +77,22 @@
 |**DELETE** /checklists/{checklist_idx}|[점검 항목 정보 삭제](#점검-항목-정보-삭제-delete-checklistschecklist_idx)|
 |**POST** /checklists/{checklist_idx}/activate|[점검 항목 테스트](#점검-항목-테스트-post-checklistschecklist_idxactivate)|
 |**GET** /checklists/{checklist_idx}/download|[점검 항목 파일 다운로드](#점검-항목-파일-다운로드-get-checklistschecklist_idxdownload)|
+|**GET** /checklists/{checklist_idx}/devices|[점검 항목별 적용가능한 장비 리스트 조회](#점검-항목별-적용가능한-장비-리스트-조회-get-checklistschecklist_idxdevices)|
+|**GET** /checklists/logs|[점검 항목 로그 리스트 조회](#점검-항목-로그-리스트-조회-get-checklistslogs)|
+|**GET** /checklists/logs/{logs_idx}|[점검 항목 로그 정보 조회](#점검-항목-로그-정보-조회-get-checklistslogslog_idx)|
+
+### Dashboard
+|Members|Descriptions|
+|-|-|
+|**GET** /dashboard/statistics|[데시보드 통계지수 조회](#데시보드-통계지수-조회-get-dashboardstatistics)|
+|**GET** /dashboard/logs|[데시보드 시간별 전체 로그 개수 조회](#데시보드-시간별-전체-로그-개수-조회-get-dashboardlogs)|
+|**GET** /dashboard/logs/attack|[데시보드 공격 유형별 로그 정보 조회](#데시보드-공격-유형별-로그-정보-조회-get-dashboardlogsattack)|
+|**GET** /dashboard/logs/group|[데시보드 구성별 로그 비율 조회](#데시보드-구성별-로그-비율-조회-get-dashboardlogsgroup)|
+|**GET** /dashboard/logs/attack/detail|[데시보드 공격 유형별 시간별 로그 개수 조회](#데시보드-공격-유형별-시간별-로그-개수-조회-get-dashboardlogsattackdetail)|
+|**GET** /dashboard/policies|[데시보드 대응 정책 리스트 조회](#데시보드-대응-정책-리스트-조회-get-dashboardpolicies)|
+|**POST** /dashboard/policies/activate|[데시보드 대응 정책 리스트 적용](#데시보드-대응-정책-리스트-적용-post-dashboardpoliciesactivate)|
+|**POST** /dashboard/policies/inactivate|[데시보드 대응 정책 리스트 해제](#데시보드-대응-정책-리스트-해제-post-dashboardpoliciesinactivate)|
+
 
 ***
 ### 전체 장비 리스트 조회 GET /devices
@@ -1173,6 +1195,69 @@ GET /devices/1/logs
 }
 ```
 
+### 특정 장비에 추천하는 점검 테스트 리스트 조회 GET /devices/{device_idx}/checklists
+
+**Request Parameters**
+
+특정 장비에서 점검할 수 있는 점검 테스트 리스트를 조회한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|STRING|체크리스트 idx|
+|security_category_idx|STRING|공격 유형 idx|
+|security_category_name|STRING|공격 유형 이름|
+|name|STRING|체크리스트 이름|
+|description|STRING|체크리스트 설명|
+|step1|STRING|체크리스트 1단계 상세 정보|
+|step2|STRING|체크리스트 2단계 상세 정보|
+|step3|STRING|체크리스트 3단계 상세 정보|
+|step4|STRING|체크리스트 4단계 상세 정보|
+|path|STRING|체크리스트 실행 파일 경로|
+
+**성공 예제**
+
+```json
+GET /devices/1/checklists
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "security_category_idx" : 1,
+        "security_category_name" : "SQL Injection",
+        "name" : "체크리스트1",
+        "description" : "체크리스트 상세 설명",
+        "step1" : "체크리스트 1단계 상세 설명",
+        "step2" : "체크리스트 2단계 상세 설명",
+        "step3" : "체크리스트 3단계 상세 설명",
+        "step4" : "체크리스트 4단계 상세 설명",
+        "path" : "/checklist/1"
+    },
+    { 
+        "idx" : 2,
+        "security_category_idx" : 1,
+        "security_category_name" : "SQL Injection",
+        "name" : "체크리스트2",
+        "description" : "체크리스트 상세 설명",
+        "step1" : "체크리스트 1단계 상세 설명",
+        "step2" : "체크리스트 2단계 상세 설명",
+        "step3" : "체크리스트 3단계 상세 설명",
+        "step4" : "체크리스트 4단계 상세 설명",
+        "path" : "/checklist/1"
+    },
+ ]
+}
+```
+
 ### 전체 모듈 리스트 조회 GET /modules
 
 **Request Parameters**
@@ -2100,6 +2185,73 @@ GET /policies/1/download?activate=true
 파일 전송
 ```
 
+### 대응 정책별 적용가능한 장비 리스트 조회 GET /policies/{policy_idx}/devices
+
+**Request Parameters**
+
+ 대응 정책별 적용가능한 장비 리스트 조회를 수행한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+|name|STRING|장비 이름|
+|device_category|INTEGER|장비 카테고리 idx|
+|model_number|STRING|장비 모델 번호|
+|serial_number|STRING|장비 시리얼 번호|
+|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
+|live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 갱신시간|
+
+**성공 예제**
+
+```json
+GET /policies/1/devices
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "Device1",
+        "device_category" : 1,
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "ip" : "192.168.0.1",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "architecture" : "x86",
+        "os" : "linux",
+        "live" : true,
+        "update_time" : "2021-10-20 22:22:22",
+    },
+    { 
+        "idx" : 2,
+        "name" : "Device2",
+        "device_category" : 1,
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "ip" : "192.168.0.1",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "architecture" : "x86",
+        "os" : "linux",
+        "live" : true,
+        "update_time" : "2021-10-20 22:22:22",
+    },
+ ]
+}
+```
+
 ### 전체 점검 항목 리스트 조회 GET /checklists
 
 **Request Parameters**
@@ -2408,6 +2560,522 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 GET /checklists/1/download
 
 파일 전송
+```
+
+### 점검 항목별 적용가능한 장비 리스트 조회 GET /checklists/{checklist_idx}/devices
+
+**Request Parameters**
+
+ 점검 항목별 적용가능한 장비 리스트 조회를 수행한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 고유 idx|
+|name|STRING|장비 이름|
+|device_category|INTEGER|장비 카테고리 idx|
+|model_number|STRING|장비 모델 번호|
+|serial_number|STRING|장비 시리얼 번호|
+|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
+|live|BOOLEAN|장비 생존여부 ex) true \| false |
+|update_time|TIMESTAMP|장비 갱신시간|
+
+**성공 예제**
+
+```json
+GET /policies/1/devices
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "Device1",
+        "device_category" : 1,
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "ip" : "192.168.0.1",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "architecture" : "x86",
+        "os" : "linux",
+        "live" : true,
+        "update_time" : "2021-10-20 22:22:22",
+    },
+    { 
+        "idx" : 2,
+        "name" : "Device2",
+        "device_category" : 1,
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "ip" : "192.168.0.1",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "architecture" : "x86",
+        "os" : "linux",
+        "live" : true,
+        "update_time" : "2021-10-20 22:22:22",
+    },
+ ]
+}
+```
+
+### 점검 항목 로그 리스트 조회 GET /checklists/logs
+
+**Request Parameters**
+
+ 점검 항목 수행 로그 리스트 조회를 수행한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|체크리스트 로그 idx|
+|checklist_idx|INTEGER|체크리스트 항목 idx|
+|device_idx|INTEGER|장비 idx|
+|step1|BOOLEAN|체크리스트 1단계 수행 결과|
+|step2|BOOLEAN|체크리스트 2단계 수행 결과|
+|step3|BOOLEAN|체크리스트 3단계 수행 결과|
+|step4|BOOLEAN|체크리스트 4단계 수행 결과|
+|defence|BOOLEAN|체크리스트 성공 여부|
+|create_time|TIMESTAMP|체크리스트 수행 시간|
+
+**성공 예제**
+
+```json
+GET /checklists/logs
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "checklist_idx" : 1,
+        "device_idx" : 1,
+        "step1" : true,
+        "step2" : true,
+        "step3" : true,
+        "step4" : true,
+        "defence" : true,
+        "create_time" : "2021-10-20 22:22:22",
+    },
+    { 
+        "idx" : 2,
+        "checklist_idx" : 2,
+        "device_idx" : 1,
+        "step1" : true,
+        "step2" : true,
+        "step3" : false,
+        "step4" : false,
+        "defence" : false,
+        "create_time" : "2021-10-20 22:22:22",
+    },
+ ]
+}
+```
+
+### 점검 항목 로그 정보 조회 GET /checklists/logs/{log_idx}
+
+**Request Parameters**
+
+ 점검 항목 수행 로그 정보 조회를 수행한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|체크리스트 로그 idx|
+|checklist_idx|INTEGER|체크리스트 항목 idx|
+|device_idx|INTEGER|장비 idx|
+|step1|BOOLEAN|체크리스트 1단계 수행 결과|
+|step2|BOOLEAN|체크리스트 2단계 수행 결과|
+|step3|BOOLEAN|체크리스트 3단계 수행 결과|
+|step4|BOOLEAN|체크리스트 4단계 수행 결과|
+|defence|BOOLEAN|체크리스트 성공 여부|
+|create_time|TIMESTAMP|체크리스트 수행 시간|
+
+**성공 예제**
+
+```json
+GET /checklists/logs
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+        "idx" : 1,
+        "checklist_idx" : 1,
+        "device_idx" : 1,
+        "step1" : true,
+        "step2" : true,
+        "step3" : true,
+        "step4" : true,
+        "defence" : true,
+        "create_time" : "2021-10-20 22:22:22",
+    }
+}
+```
+
+### 데시보드 통계지수 조회 GET /dashboard/statistics
+
+**Request Parameters**
+
+ 데시보드 페이지의 통계지수를 제공한다. 이때 통계지수에는 전체 로그 개수, 공격 유형, 공격 로그 개수, 등록된 장치 수, 모듈 수를 포함한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|total_count|INTEGER|전체 로그 개수|
+|attack_count|INTEGER|공격 로그 개수|
+|attack_type|INTEGER|공격 유형 수|
+|general_count|INTEGER|일반 로그 개수|
+|device_count|INTEGER|장치 수|
+|device_type|INTEGER|장치 유형 수|
+|module_count|INTEGER|모듈 수|
+|module_type|INTEGER|모듈 유형 수|
+
+**성공 예제**
+
+```json
+/dashboard/statistics?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+        "total_count" : 100,
+        "attack_count" : 20,
+        "attack_type" : 4,
+        "general_count" : 80,
+        "device_count" : 30,
+        "device_type" : 10,
+        "module_count" : 60,
+        "module_type" : 20,
+    }
+}
+```
+
+### 데시보드 시간별 전체 로그 개수 조회 GET /dashboard/logs
+
+**Request Parameters**
+
+ 데시보드 페이지의 시간별 전체 로그 개수를 제공한다. 단위는 5분, 10분 요청이다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다 ex) 5, 1440(하루) 등등|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|date|TIMESTAMP|기준 날짜|
+|total_count|INTEGER|전체 로그 수|
+|attack_count|INTEGER|공격 로그 개수|
+|general_count|INTEGER|일반 로그 개수|
+
+**성공 예제**
+
+```json
+/dashboard/logs?start_date=2020-01-01&end_date=2020-12-31&time=5
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "date" : "2020-01-01 00:05:00",
+        "total_count" : 100,
+        "attack_count" : 20,
+        "general_count" : 80,
+    }
+ ]
+}
+```
+
+
+
+### 데시보드 공격 유형별 로그 정보 조회 GET /dashboard/logs/attack
+
+**Request Parameters**
+
+ 데시보드 페이지의 공격 유형별 로그 정보(비율/개수)를 제공한다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
+|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
+|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+
+**성공 예제**
+
+```json
+/dashboard/logs/attack?start_date=2020-01-01&end_date=2020-12-31&time=5
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+ ]
+}
+```
+
+
+### 데시보드 공격 유형별 시간별 로그 개수 조회 GET /dashboard/logs/attack/detail
+
+**Request Parameters**
+
+ 데시보드 페이지의 공격 유형별를 시간별로 로그 개수를 제공한다. 단위는 5분, 10분 요청이다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다 ex) 5, 1440(하루) 등등|
+|security_category|INTEGER|공격 유형별 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|date|TIMESTAMP|기준 날짜|
+|total_count|INTEGER|전체 로그 수|
+
+**성공 예제**
+
+```json
+/dashboard/logs/attack?start_date=2020-01-01&end_date=2020-12-31&time=5&security_category=1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "date" : "2020-01-01 00:05:00",
+        "total_count" : 100,
+    },
+    { 
+        "date" : "2020-01-01 00:10:00",
+        "total_count" : 200,
+    }
+ ]
+}
+```
+
+### 데시보드 구성별 로그 비율 조회 GET /dashboard/logs/group
+
+**Request Parameters**
+
+ 데시보드 페이지의 장비 구성별로 로그 비율을 제공한다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|configure_name|STRING|구성 이름|
+|total_count|INTEGER|전체 로그 수|
+
+**성공 예제**
+
+```json
+/dashboard/logs/group?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "configure_name" : "계산대",
+        "total_count" : 100,
+    },
+    { 
+        "configure_name" : "진열대",
+        "total_count" : 100,
+    }
+ ]
+}
+```
+
+### 데시보드 대응 정책 리스트 조회 GET /dashboard/policies
+
+**Request Parameters**
+
+ 데시보드 페이지의 적용할 장비가 많은 대응 정책부터 순서대로 리스트로 알려준다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|code|STRING|대응 정책 분류 코드|
+|version|STRING|대응 정책 버전|
+|apply_path|STRING|대응 정책 적용 파일 경로|
+|release_path|STRING|대응 정책 해제 파일 경로|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|devices.idx|INTEGER|장비 고유 idx|
+|devices.name|STRING|장비 이름|
+
+**성공 예제**
+
+```json
+/dashboard/policies
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "code" : "ABC",
+        "version" : "1.1",
+        "apply_path" : "/policy/apply/1",
+        "release_path" : "/policy/release/1",
+        "securiity_category" : 1,
+        "devices" : [
+            {
+                "idx" : 1,
+                "name" : "장비1"
+            },
+            {
+                "idx" : 2,
+                "name" : "장비2"
+            }
+        ]
+    },
+ ]
+}
+```
+
+### 데시보드 대응 정책 리스트 적용 POST /dashboard/policies/activate
+
+**Request Parameters**
+
+ 데시보드 페이지의 해당 장비에 대응 정책을 한번에 적용한다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**성공 예제**
+
+```json
+/dashboard/policies/activate
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+### 데시보드 대응 정책 리스트 해제 POST /dashboard/policies/inactivate
+
+**Request Parameters**
+
+ 데시보드 페이지의 해당 장비에 대응 정책을 한번에 해제한다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**성공 예제**
+
+```json
+/dashboard/policies/inactivate
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
 ```
 
 ## Status Code
