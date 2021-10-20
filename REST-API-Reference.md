@@ -96,6 +96,23 @@
 |**GET** /dashboard/logs/attack/detail|[데시보드 공격 유형별 시간별 로그 개수 조회](#데시보드-공격-유형별-시간별-로그-개수-조회-get-dashboardlogsattackdetail)|
 |**GET** /dashboard/policies|[데시보드 대응 정책 리스트 조회](#데시보드-대응-정책-리스트-조회-get-dashboardpolicies)|
 
+### Network
+|Members|Descriptions|
+|-|-|
+|**GET** /networks/categories|[네트워크 카테고리 리스트 조회](#네트워크-카테고리-리스트-조회-get-networkscategories)|
+|**GET** /networks/categories/{category_idx}|[네트워크 카테고리 정보 조회](#네트워크-카테고리-정보-조회-get-networkscategoriescategory_idx)|
+|**POST** /networks/categories|[네트워크 카테고리 등록](#네트워크-카테고리-등록-post-networkscategories)|
+|**PUT** /networks/categories/{category_idx}|[네트워크 카테고리 정보 수정](#네트워크-카테고리-정보-수정-put-networkscategoriescategory_idx)|
+|**DELETE** /networks/categories/{category_idx}|[네트워크 카테고리 정보 삭제](#네트워크-카테고리-정보-삭제-delete-networkscategoriescategory_idx)|
+
+### Security
+|Members|Descriptions|
+|-|-|
+|**GET** /securities/categories|[보안 카테고리 리스트 조회](#보안-카테고리-리스트-조회-get-securitiescategories)|
+|**GET** /securities/categories/{category_idx}|[보안 카테고리 정보 조회](#보안-카테고리-정보-조회-get-securitiescategoriescategory_idx)|
+|**POST** /securities/categories|[보안 카테고리 등록](#보안-카테고리-등록-post-securitiescategories)|
+|**PUT** /securities/categories/{category_idx}|[보안 카테고리 정보 수정](#보안-카테고리-정보-수정-put-securitiescategoriescategory_idx)|
+|**DELETE** /securities/categories/{category_idx}|[보안 카테고리 정보 삭제](#보안-카테고리-정보-삭제-delete-securitiescategoriescategory_idx)|
 
 ***
 ### 전체 장비 리스트 조회 GET /devices
@@ -3418,6 +3435,356 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
         ]
     },
  ]
+}
+```
+
+### 네트워크 카테고리 리스트 조회 GET /networks/categories
+
+**Request Parameters**
+
+네트워크 카테고리 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|네트워크 카테고리 idx|
+|name|STRING|네트워크 카테고리 명|
+
+**성공 예제**
+
+```json
+GET /networks/categories
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "LAN",
+   },
+  ]
+}
+```
+
+### 네트워크 카테고리 정보 조회 GET /networks/categories/{category_idx}
+
+**Request Parameters**
+
+네트워크 카테고리 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+|idx|INTEGER|네트워크 카테고리 idx|
+|name|STRING|네트워크 카테고리 명|
+
+**성공 예제**
+
+```json
+GET /networks/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "LAN",
+   }
+}
+```
+
+### 네트워크 카테고리 등록 POST /networks/categories
+
+**Request Parameters**
+
+네트워크 카테고리 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|네트워크 카테고리 명, [a-zA-Z0-9가-힣]* ex) "LAN"|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|네트워크 카테고리 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /networks/categories
+{
+    "name" : "LAN",
+}
+------
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 네트워크 카테고리 정보 수정 PUT /networks/categories/{category_idx}
+
+**Request Parameters**
+
+네트워크 카테고리 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|네트워크 카테고리 명, [a-zA-Z0-9가-힣]* ex) "LAN"|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|네트워크 카테고리 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /networks/categories/1
+{
+    "name" : "LAN",
+}
+------
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 네트워크 카테고리 정보 삭제 DELETE /networks/categories/{category_idx}
+
+**Request Parameters**
+
+네트워크 카테고리 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /networks/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
+}
+```
+
+### 보안 카테고리 리스트 조회 GET /securities/categories
+
+**Request Parameters**
+
+보안 카테고리 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|보안 카테고리 idx|
+|name|STRING|보안 카테고리 명|
+
+**성공 예제**
+
+```json
+GET /securities/categories
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "name" : "SQL INJECTION",
+   },
+  ]
+}
+```
+
+### 보안 카테고리 정보 조회 GET /securities/categories/{category_idx}
+
+**Request Parameters**
+
+보안 카테고리 정보를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+|idx|INTEGER|보안 카테고리 idx|
+|name|STRING|보안 카테고리 명|
+
+**성공 예제**
+
+```json
+GET /securities/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+    "name" : "SQL INJECTION",
+   }
+}
+```
+
+### 보안 카테고리 등록 POST /securities/categories
+
+**Request Parameters**
+
+보안 카테고리 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|보안 카테고리 명, [a-zA-Z0-9가-힣]* ex) "SQL INJECTION"|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|보안 카테고리 고유 idx|
+
+
+**성공 예제**
+
+```json
+POST /securities/categories
+{
+    "name" : "SQL INJECTION",
+}
+------
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+
+### 보안 카테고리 정보 수정 PUT /securities/categories/{category_idx}
+
+**Request Parameters**
+
+보안 카테고리 정보를 수정합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|name|STRING|보안 카테고리 명, [a-zA-Z0-9가-힣]* ex) "SQL INJECTION"|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|보안 카테고리 고유 idx|
+
+
+**성공 예제**
+
+```json
+PUT /securities/categories/1
+{
+    "name" : "SQL INJECTION",
+}
+------
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+    "idx" : 1,
+   }
+}
+```
+
+### 보안 카테고리 정보 삭제 DELETE /securities/categories/{category_idx}
+
+**Request Parameters**
+
+보안 카테고리 정보를 삭제합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|-|-|-|
+
+
+**성공 예제**
+
+```json
+DELETE /securities/categories/1
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : {}
 }
 ```
 
