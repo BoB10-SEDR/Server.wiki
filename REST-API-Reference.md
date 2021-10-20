@@ -95,8 +95,6 @@
 |**GET** /dashboard/logs/group|[데시보드 구성별 로그 비율 조회](#데시보드-구성별-로그-비율-조회-get-dashboardlogsgroup)|
 |**GET** /dashboard/logs/attack/detail|[데시보드 공격 유형별 시간별 로그 개수 조회](#데시보드-공격-유형별-시간별-로그-개수-조회-get-dashboardlogsattackdetail)|
 |**GET** /dashboard/policies|[데시보드 대응 정책 리스트 조회](#데시보드-대응-정책-리스트-조회-get-dashboardpolicies)|
-|**POST** /dashboard/policies/activate|[데시보드 대응 정책 리스트 적용](#데시보드-대응-정책-리스트-적용-post-dashboardpoliciesactivate)|
-|**POST** /dashboard/policies/inactivate|[데시보드 대응 정책 리스트 해제](#데시보드-대응-정책-리스트-해제-post-dashboardpoliciesinactivate)|
 
 
 ***
@@ -263,8 +261,8 @@ GET /devices/1
 |Filed|Type|Description|
 |-|-|-|
 |name|STRING|장비 이름, [a-zA-Z0-9]* ex) "Device1"|
-|category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) 전체 : 0 or None, 장비 카테고리 Idx|
-|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
+|category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) null or  장비 카테고리 Idx|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) null or 장비 환경구성 Idx|
 |model_number|STRING|장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 |serial_number|STRING|장비 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
 |ip|STRING|장비 IP 주소, (?:(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?) ex) 111.222.111.222|
@@ -318,8 +316,8 @@ POST /devices
 |Filed|Type|Description|
 |-|-|-|
 |name|STRING|장비 이름, [a-zA-Z0-9]* ex) "Device1"|
-|category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) 전체 : 0 or None, 장비 카테고리 Idx|
-|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
+|category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) null or 장비 카테고리 Idx|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) null or 장비 환경구성 Idx|
 |model_number|STRING|장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 |serial_number|STRING|장비 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
 |ip|STRING|장비 IP 주소, (?:(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?) ex) 111.222.111.222|
@@ -1526,8 +1524,8 @@ GET /devices/1/checklists
 
 |Filed|Type|Description|
 |-|-|-|
-|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
-|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+|page|INTEGER|페이지 선택 [0-9]* ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 [0-9]{1,3} ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -1536,15 +1534,16 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|모듈 고유 idx|
-|device_idx|INTEGER|소속된 장비 idx|
+|device|INTEGER|소속된 장비 idx|
 |device_name|STRING|소속된 장비 이름|
-|module_category|INTEGER|모듈 카테고리 idx|
+|category|INTEGER|모듈 카테고리 idx|
+|category_name|STRING|모듈 카테고리명|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network_category|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리|
+|network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
-|update_time|TIMESTAMP|모듈 갱신시간|
-
+|update_time|TIMESTAMP|모듈 정보 갱신시간|
 
 **성공 예제**
 
@@ -1555,17 +1554,19 @@ GET /modules?page=1&limit=20
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : [
-   { 
-    "idx" : 1,
-    "device_idx" : 1,
-    "device_name" : "Device1",
-    "module_category" : 1,
-    "model_number" : "IP-1234",
-    "serial_number" : "1234567890",
-    "network_category" : 2,
-    "mac" : "AA:BB:CC:DD:EE:FF",
-    "update_time" : "2021-10-20 22:22:22",
-   },
+    { 
+        "idx" : 1,
+        "device" : 1,
+        "device_name" : "Device1",
+        "category" : 1,
+        "category_name" : "화제경보기",
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "network" : 2,
+        "network_name" : "LAN",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "update_time" : "2021-10-20 22:22:22",
+    },
   ]
 }
 ```
@@ -1587,14 +1588,16 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|모듈 고유 idx|
-|device_idx|INTEGER|소속된 장비 idx|
+|device|INTEGER|소속된 장비 idx|
 |device_name|STRING|소속된 장비 이름|
-|module_category|INTEGER|모듈 카테고리 idx|
+|category|INTEGER|모듈 카테고리 idx|
+|category_name|STRING|모듈 카테고리명|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network_category|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리|
+|network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
-|update_time|TIMESTAMP|모듈 갱신시간|
+|update_time|TIMESTAMP|모듈 정보 갱신시간|
 
 
 **성공 예제**
@@ -1605,17 +1608,19 @@ GET /modules/1
 {
  "message" : "SUCCESS",
  "errors" : [],
- "outputs" : { 
-    "idx" : 1,
-    "device_idx" : 1,
-    "device_name" : "Device1",
-    "module_category" : 1,
-    "model_number" : "IP-1234",
-    "serial_number" : "1234567890",
-    "network_category" : 2,
-    "mac" : "AA:BB:CC:DD:EE:FF",
-    "update_time" : "2021-10-20 22:22:22",
-   },
+ "outputs" : {
+        "idx" : 1,
+        "device" : 1,
+        "device_name" : "Device1",
+        "category" : 1,
+        "category_name" : "화제경보기",
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "network" : 2,
+        "network_name" : "LAN",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "update_time" : "2021-10-20 22:22:22",
+    },
 }
 ```
 
@@ -1627,13 +1632,12 @@ GET /modules/1
 
 |Filed|Type|Description|
 |-|-|-|
-|device_idx|INTEGER|소속된 장비 idx|
-|module_category|INTEGER|모듈 카테고리 idx|
-|model_number|STRING|모듈 모델 번호|
-|serial_number|STRING|모듈 시리얼 번호|
-|network_category|INTEGER|모듈 네트워크 카테고리|
-|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
-|update_time|TIMESTAMP|모듈 갱신시간|
+|device|INTEGER|소속된 장비 idx, [0-9]* ex) null or 장비 idx|
+|category|INTEGER|모듈 카테고리 종류 선택, [0-9]* ex) null or 모듈 카테고리 Idx|
+|model_number|STRING|모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
+|serial_number|STRING|모듈 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
+|network|INTEGER|모듈 네트워크 카테고리 종류 선택, [0-9]* ex) null or 모듈 네트워크 카테고리 Idx|
+|mac|STRING|모듈 Mac 주소, ([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2} ex) 11:22:33:44:55:66|
 
 **Response Parameters**
 
@@ -1648,7 +1652,15 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /modules
-
+{
+    "device" : 1,
+    "category" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "network" : 2,
+    "mac" : "AA:BB:CC:DD:EE:FF",
+}
+-------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -1667,13 +1679,12 @@ POST /modules
 
 |Filed|Type|Description|
 |-|-|-|
-|device_idx|INTEGER|소속된 장비 idx|
-|module_category|INTEGER|모듈 카테고리 idx|
-|model_number|STRING|모듈 모델 번호|
-|serial_number|STRING|모듈 시리얼 번호|
-|network_category|INTEGER|모듈 네트워크 카테고리|
-|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
-|update_time|TIMESTAMP|모듈 갱신시간|
+|device|INTEGER|소속된 장비 idx, [0-9]* ex) null or 장비 idx|
+|category|INTEGER|모듈 카테고리 종류 선택, [0-9]* ex) null or 모듈 카테고리 Idx|
+|model_number|STRING|모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
+|serial_number|STRING|모듈 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
+|network|INTEGER|모듈 네트워크 카테고리 종류 선택, [0-9]* ex) null or 모듈 네트워크 카테고리 Idx|
+|mac|STRING|모듈 Mac 주소, ([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2} ex) 11:22:33:44:55:66|
 
 **Response Parameters**
 
@@ -1688,7 +1699,15 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 PUT /modules/1
-
+{
+    "device" : 1,
+    "category" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "network" : 2,
+    "mac" : "AA:BB:CC:DD:EE:FF",
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -1810,8 +1829,8 @@ GET /modules/categories/1
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|모듈 카테고리 명|
-|model_number|STRING|카테고리에 포함되는 모듈 모델 번호|
+|name|STRING|모듈 카테고리 명, [a-zA-Z0-9가-힣]* ex) "온도감지센서"|
+|model_number|STRING|카테고리에 포함되는 모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 
 **Response Parameters**
 
@@ -1826,7 +1845,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /modules/categories
-
+{
+    "name" : "온도감지센서",
+    "model_number" : "IP-1234"
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -1845,8 +1868,8 @@ POST /modules/categories
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|모듈 카테고리 명|
-|model_number|STRING|카테고리에 포함되는 모듈 모델 번호|
+|name|STRING|모듈 카테고리 명, [a-zA-Z0-9가-힣]* ex) "온도감지센서"|
+|model_number|STRING|카테고리에 포함되는 모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 
 **Response Parameters**
 
@@ -1861,7 +1884,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 PUT /modules/categories/1
-
+{
+    "name" : "온도감지센서",
+    "model_number" : "IP-1234"
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -1943,8 +1970,8 @@ GET /modules/count
 
 |Filed|Type|Description|
 |-|-|-|
-|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
-|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+|page|INTEGER|페이지 선택 [0-9]* ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 [0-9]{1,3} ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -1953,36 +1980,40 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|모듈 고유 idx|
-|device_idx|INTEGER|소속된 장비 idx|
+|device|INTEGER|소속된 장비 idx|
 |device_name|STRING|소속된 장비 이름|
-|module_category|INTEGER|모듈 카테고리 idx|
+|category|INTEGER|모듈 카테고리 idx|
+|category_name|STRING|모듈 카테고리명|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network_category|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리|
+|network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
-|update_time|TIMESTAMP|모듈 갱신시간|
+|update_time|TIMESTAMP|모듈 정보 갱신시간|
 
 
 **성공 예제**
 
 ```json
-GET /modules?page=1&limit=20
+GET /modules/unregistered?page=1&limit=20
 
 {
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : [
-   { 
-    "idx" : 1,
-    "device_idx" : 1,
-    "device_name" : "Device1",
-    "module_category" : null,
-    "model_number" : "IP-1234",
-    "serial_number" : "1234567890",
-    "network_category" : 2,
-    "mac" : "AA:BB:CC:DD:EE:FF",
-    "update_time" : "2021-10-20 22:22:22",
-   },
+    { 
+        "idx" : 1,
+        "device" : 1,
+        "device_name" : "Device1",
+        "category" : null,
+        "category_name" : null,
+        "model_number" : "IP-1234",
+        "serial_number" : "1234567890",
+        "network" : 2,
+        "network_name" : "LAN",
+        "mac" : "AA:BB:CC:DD:EE:FF",
+        "update_time" : "2021-10-20 22:22:22",
+    },
   ]
 }
 ```
@@ -1995,8 +2026,9 @@ GET /modules?page=1&limit=20
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|device|INTEGER|장비 선택 [0-9]* ex) 전체 : 0 or None, 장비 Idx|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -2012,7 +2044,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 GET /modules/logs/count
-GET /modules/logs/count?start_date=2020-01-01&end_date=2020-12-31
+GET /modules/logs/count?device=1
+GET /modules/logs/count?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -2033,8 +2066,8 @@ GET /modules/logs/count?start_date=2020-01-01&end_date=2020-12-31
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -2050,7 +2083,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 GET /modules/1/logs/count
-GET /modules/1/logs/count?start_date=2020-01-01&end_date=2020-12-31
+GET /modules/1/logs/count?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -2071,8 +2104,9 @@ GET /modules/1/logs/count?start_date=2020-01-01&end_date=2020-12-31
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|device|INTEGER|장비 선택 [0-9]* ex) 전체 : 0 or None, 장비 Idx|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -2080,15 +2114,16 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
-|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
-|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+|security_name|STRING|보안 카테고리명 ex) "SQL INJECTION"|
+|log_count|INTEGER|보안 카테고리별 로그 수 ex) 30개|
+|log_percent|STRING|보안 카테고리별 로그 비율, 전체 공격 로그 기준 ex) 30개|
 
 **성공 예제**
 
 ```json
 GET /modules/logs/attack
-GET /modules/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+GET /modules/logs/attack?device=1
+GET /modules/logs/attack?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -2111,8 +2146,8 @@ GET /modules/logs/attack?start_date=2020-01-01&end_date=2020-12-31
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -2120,15 +2155,15 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
-|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
-|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+|security_name|STRING|보안 카테고리명 ex) "SQL INJECTION"|
+|log_count|INTEGER|보안 카테고리별 로그 수 ex) 30개|
+|log_percent|STRING|보안 카테고리별 로그 비율, 전체 공격 로그 기준 ex) 30개|
 
 **성공 예제**
 
 ```json
 GET /modules/1/logs/attack
-GET /modules/1/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+GET /modules/1/logs/attack?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -2156,8 +2191,8 @@ GET /modules/1/logs/attack?start_date=2020-01-01&end_date=2020-12-31
 
 |Filed|Type|Description|
 |-|-|-|
-|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
-|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+|page|INTEGER|페이지 선택 [0-9]* ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 [0-9]{1,3} ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -2172,7 +2207,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |version|STRING|대응 정책 버전|
 |apply_path|STRING|대응 정책 적용 파일 경로|
 |release_path|STRING|대응 정책 해제 파일 경로|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
+|activate|Object|대응 정책 적용 중인 장비리스트|
+|recommand|Object|대응 정책 적용을 추천하는 장비리스트|
 
 **성공 예제**
 
@@ -2183,16 +2221,53 @@ GET /policies?page=1&limig=20
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : [
-   { 
-    "idx" : 1,
-    "name" : "대응 정책1",
-    "description" : "대응 정책 설명입니다.",
-    "code" : "ABC",
-    "version" : "1.1",
-    "apply_path" : "/policy/apply/1",
-    "release_path" : "/policy/release/1",
-    "securiity_category" : 1,
-   },
+    { 
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "security" : 1,
+        "security_name" : "SQL Injection",
+        "code" : "ABC",
+        "apply_path" : "/policy/apply/1",
+        "release_path" : "/policy/release/1",
+        "activate" : [
+            {
+                "idx" : 1,
+                "name" : "Device1",
+                "category" : 1,
+                "category_name" : "라즈베리파이",
+                "environment" : 1,
+                "environment_name" : "계산대",
+                "model_number" : "IP-1234",
+                "serial_number" : "1234567890",
+                "ip" : "192.168.0.1",
+                "mac" : "AA:BB:CC:DD:EE:FF",
+                "architecture" : "x86",
+                "os" : "linux",
+                "live" : true,
+                "update_time" : "2021-10-20 22:22:22",
+            }
+        ],
+        "recommand" : [
+            {
+                "idx" : 1,
+                "name" : "Device1",
+                "category" : 1,
+                "category_name" : "라즈베리파이",
+                "environment" : 1,
+                "environment_name" : "계산대",
+                "model_number" : "IP-1234",
+                "serial_number" : "1234567890",
+                "ip" : "192.168.0.1",
+                "mac" : "AA:BB:CC:DD:EE:FF",
+                "architecture" : "x86",
+                "os" : "linux",
+                "live" : true,
+                "update_time" : "2021-10-20 22:22:22",
+            }
+        ]
+    },
   ]
 }
 ```
@@ -2220,8 +2295,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |version|STRING|대응 정책 버전|
 |apply_path|STRING|대응 정책 적용 파일 경로|
 |release_path|STRING|대응 정책 해제 파일 경로|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
-
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
 
 **성공 예제**
 
@@ -2232,15 +2307,16 @@ GET /policies/1
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : { 
-    "idx" : 1,
-    "name" : "대응 정책1",
-    "description" : "대응 정책 설명입니다.",
-    "code" : "ABC",
-    "version" : "1.1",
-    "apply_path" : "/policy/apply/1",
-    "release_path" : "/policy/release/1",
-    "securiity_category" : 1,
-   }
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "security" : 1,
+        "security_name" : "SQL Injection",
+        "code" : "ABC",
+        "apply_path" : "/policy/apply/1",
+        "release_path" : "/policy/release/1",
+    },
 }
 ```
 
@@ -2252,13 +2328,13 @@ GET /policies/1
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|대응 정책 이름|
-|description|STRING|대응 정책 설명|
-|code|STRING|대응 정책 분류 코드|
-|version|STRING|대응 정책 버전|
-|apply_path|STRING|대응 정책 적용 파일 경로|
-|release_path|STRING|대응 정책 해제 파일 경로|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|name|STRING|대응 정책 이름, [a-zA-Z0-9가-힣]* ex) "대응정책1"|
+|description|STRING|대응 정책 설명, [a-zA-Z0-9가-힣]* ex) "대응정책 설명입니다."|
+|code|STRING|대응 정책 분류 코드, [a-zA-Z0-9]* ex) "CD123"|
+|version|STRING|대응 정책 버전, [0-9].[0-9] ex) "1.2"|
+|apply_path|STRING|대응 정책 적용 파일 경로, ex) "/policy/apply/1"|
+|release_path|STRING|대응 정책 해제 파일 경로, ex) "/policy/release/1"|
+|security|INTEGER|보안 카테고리 종류 선택, [0-9]* ex) null or  보안 카테고리 Idx|
 
 **Response Parameters**
 
@@ -2273,7 +2349,16 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /policies
-
+{ 
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "version" : "1.1",
+    "security" : 1,
+    "code" : "ABC",
+    "apply_path" : "/policy/apply/1",
+    "release_path" : "/policy/release/1",
+},
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -2292,13 +2377,13 @@ POST /policies
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|대응 정책 이름|
-|description|STRING|대응 정책 설명|
-|code|STRING|대응 정책 분류 코드|
-|version|STRING|대응 정책 버전|
-|apply_path|STRING|대응 정책 적용 파일 경로|
-|release_path|STRING|대응 정책 해제 파일 경로|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|name|STRING|대응 정책 이름, [a-zA-Z0-9가-힣]* ex) "대응정책1"|
+|description|STRING|대응 정책 설명, [a-zA-Z0-9가-힣]* ex) "대응정책 설명입니다."|
+|code|STRING|대응 정책 분류 코드, [a-zA-Z0-9]* ex) "CD123"|
+|version|STRING|대응 정책 버전, [0-9].[0-9] ex) "1.2"|
+|apply_path|STRING|대응 정책 적용 파일 경로, ex) "/policy/apply/1"|
+|release_path|STRING|대응 정책 해제 파일 경로, ex) "/policy/release/1"|
+|security|INTEGER|보안 카테고리 종류 선택, [0-9]* ex) null or  보안 카테고리 Idx|
 
 **Response Parameters**
 
@@ -2313,7 +2398,16 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 PUT /policies/1
-
+{ 
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "version" : "1.1",
+    "security" : 1,
+    "code" : "ABC",
+    "apply_path" : "/policy/apply/1",
+    "release_path" : "/policy/release/1",
+},
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -2363,7 +2457,7 @@ DELETE /policies/1
 
 |Filed|Type|Description|
 |-|-|-|
-|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
+|devices|OBJECT(INTEGER)|대응 정책을 적용할 장비 리스트 , [0-9]* ex) [] or [1,2,3,4, 장비 idx]|
 
 **Response Parameters**
 
@@ -2378,7 +2472,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /policies/1/activate
-
+{
+    "devices" : [1, 2, 3]
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -2394,7 +2491,7 @@ POST /policies/1/activate
 
 |Filed|Type|Description|
 |-|-|-|
-|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
+|devices|OBJECT(INTEGER)|대응 정책을 적용할 장비 리스트 , [0-9]* ex) [] or [1,2,3,4, 장비 idx]|
 
 **Response Parameters**
 
@@ -2409,7 +2506,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /policies/1/inactivate
-
+{
+    "devices" : [1, 2, 3]
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -2426,7 +2526,7 @@ POST /policies/1/inactivate
 
 |Filed|Type|Description|
 |-|-|-|
-|activate|BOOLEAN|대응 정책 적용 파일 (true) or 대응 정책 해제 파일 선택 필드 (false) |
+|activate|BOOLEAN|대응 정책 적용 파일 (true) or 대응 정책 해제 파일 선택 필드 (false), [true/\false] ex) true |
 
 **Response Parameters**
 
@@ -2463,15 +2563,17 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |idx|INTEGER|장비 고유 idx|
 |name|STRING|장비 이름|
-|device_category|INTEGER|장비 카테고리 idx|
+|category|INTEGER|장비 카테고리 idx|
+|category_name|STRING|장비 카테고리 명|
+|environment|INTEGER|장비 환경구성 idx|
+|environment_name|STRING|장비 환경구성명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
 |mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
-|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
+|os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
-|update_time|TIMESTAMP|장비 갱신시간|
 
 **성공 예제**
 
@@ -2485,7 +2587,10 @@ GET /policies/1/devices
     { 
         "idx" : 1,
         "name" : "Device1",
-        "device_category" : 1,
+        "category" : 1,
+        "category_name" : "라즈베리파이",
+        "environment" : 1,
+        "environment_name" : "계산대",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -2494,11 +2599,14 @@ GET /policies/1/devices
         "os" : "linux",
         "live" : true,
         "update_time" : "2021-10-20 22:22:22",
-    },
+    }
     { 
-        "idx" : 2,
-        "name" : "Device2",
-        "device_category" : 1,
+        "idx" : 1,
+        "name" : "Device1",
+        "category" : 1,
+        "category_name" : "라즈베리파이",
+        "environment" : 1,
+        "environment_name" : "계산대",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -2507,7 +2615,7 @@ GET /policies/1/devices
         "os" : "linux",
         "live" : true,
         "update_time" : "2021-10-20 22:22:22",
-    },
+    }
  ]
 }
 ```
@@ -2520,8 +2628,8 @@ GET /policies/1/devices
 
 |Filed|Type|Description|
 |-|-|-|
-|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
-|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+|page|INTEGER|페이지 선택 [0-9]* ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 [0-9]{1,3} ex) 10, 20 30|
 
 **Response Parameters**
 
@@ -2537,12 +2645,14 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |step3|STRING|체크리스트 단계3 정보 및 설명|
 |step4|STRING|체크리스트 단계4 정보 및 설명|
 |path|STRING|점검 항목 파일 경로|
-|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
+|recommand|OBJECT|채크리스트 테스트를 추천하는 장비 리스트|
 
 **성공 예제**
 
 ```json
-GET /checklists?page=1&limig=20
+GET /checklists?page=1&limit=20
 
 {
  "message" : "SUCCESS",
@@ -2557,7 +2667,26 @@ GET /checklists?page=1&limig=20
     "step3" : "3단계 정보 입니다.",
     "step4" : "4단계 정보 입니다.",
     "path" : "/checklist/apply/1",
-    "securiity_category" : 1,
+    "security" : 1,
+    "securiity_name" : "SQL INJECTION",
+    "recommand" : [
+        {
+            "idx" : 1,
+            "name" : "Device1",
+            "category" : 1,
+            "category_name" : "라즈베리파이",
+            "environment" : 1,
+            "environment_name" : "계산대",
+            "model_number" : "IP-1234",
+            "serial_number" : "1234567890",
+            "ip" : "192.168.0.1",
+            "mac" : "AA:BB:CC:DD:EE:FF",
+            "architecture" : "x86",
+            "os" : "linux",
+            "live" : true,
+            "update_time" : "2021-10-20 22:22:22",
+        }
+    ]
    },
   ]
 }
@@ -2587,7 +2716,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |step3|STRING|체크리스트 단계3 정보 및 설명|
 |step4|STRING|체크리스트 단계4 정보 및 설명|
 |path|STRING|점검 항목 파일 경로|
-|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
 
 **성공 예제**
 
@@ -2606,45 +2736,8 @@ GET /checklists/1
     "step3" : "3단계 정보 입니다.",
     "step4" : "4단계 정보 입니다.",
     "path" : "/checklist/apply/1",
-    "securiity_category" : 1,
-   }
-}
-```
-checklists
-
-**Request Parameters**
-
- 대응 정책 정보를 등록합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
-
-|Filed|Type|Description|
-|-|-|-|
-|name|STRING|대응 정책 이름|
-|description|STRING|대응 정책 설명|
-|code|STRING|대응 정책 분류 코드|
-|version|STRING|대응 정책 버전|
-|apply_path|STRING|대응 정책 적용 파일 경로|
-|release_path|STRING|대응 정책 해제 파일 경로|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
-
-**Response Parameters**
-
-HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
-
-|Filed|Type|Description|
-|-|-|-|
-|idx|INTEGER|대응 정책 고유 idx|
-
-
-**성공 예제**
-
-```json
-POST /policies
-
-{
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : { 
-    "idx" : 1,
+    "security" : 1,
+    "securiity_name" : "SQL INJECTION",
    }
 }
 ```
@@ -2657,14 +2750,14 @@ POST /policies
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|점검 항목 이름|
-|description|STRING|점검 항목 설명|
-|step1|STRING|체크리스트 단계1 정보 및 설명|
-|step2|STRING|체크리스트 단계2 정보 및 설명|
-|step3|STRING|체크리스트 단계3 정보 및 설명|
-|step4|STRING|체크리스트 단계4 정보 및 설명|
-|path|STRING|점검 항목 파일 경로|
-|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+|name|STRING|점검 항목 이름, [a-zA-Z0-9가-힣]* ex) "점검항목1"|
+|description|STRING|점검 항목 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 설명입니다."|
+|step1|STRING|체크리스트 단계1 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계1 설명입니다."|
+|step2|STRING|체크리스트 단계2 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계2 설명입니다."|
+|step3|STRING|체크리스트 단계3 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계3 설명입니다."|
+|step4|STRING|체크리스트 단계4 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계4 설명입니다."|
+|path|STRING|점검 항목 파일 경로, ex) "/checklists/1"|
+|security|INTEGER|보안 카테고리 종류 선택, [0-9]* ex) null or  보안 카테고리 Idx|
 
 **Response Parameters**
 
@@ -2679,7 +2772,17 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /checklists
-
+{ 
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "step1" : "1단계 정보 입니다.",
+    "step2" : "2단계 정보 입니다.",
+    "step3" : "3단계 정보 입니다.",
+    "step4" : "4단계 정보 입니다.",
+    "path" : "/checklist/apply/1",
+    "security" : 1,
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -2698,14 +2801,14 @@ POST /checklists
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|점검 항목 이름|
-|description|STRING|점검 항목 설명|
-|step1|STRING|체크리스트 단계1 정보 및 설명|
-|step2|STRING|체크리스트 단계2 정보 및 설명|
-|step3|STRING|체크리스트 단계3 정보 및 설명|
-|step4|STRING|체크리스트 단계4 정보 및 설명|
-|path|STRING|점검 항목 파일 경로|
-|securiity_category|INTEGER|점검 항목 보안 유형 idx|
+|name|STRING|점검 항목 이름, [a-zA-Z0-9가-힣]* ex) "점검항목1"|
+|description|STRING|점검 항목 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 설명입니다."|
+|step1|STRING|체크리스트 단계1 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계1 설명입니다."|
+|step2|STRING|체크리스트 단계2 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계2 설명입니다."|
+|step3|STRING|체크리스트 단계3 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계3 설명입니다."|
+|step4|STRING|체크리스트 단계4 정보 및 설명, [a-zA-Z0-9가-힣]* ex) "점검항목 단계4 설명입니다."|
+|path|STRING|점검 항목 파일 경로, ex) "/checklists/1"|
+|security|INTEGER|보안 카테고리 종류 선택, [0-9]* ex) null or  보안 카테고리 Idx|
 
 **Response Parameters**
 
@@ -2720,7 +2823,17 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 PUT /checklists/1
-
+{ 
+    "name" : "대응 정책1",
+    "description" : "대응 정책 설명입니다.",
+    "step1" : "1단계 정보 입니다.",
+    "step2" : "2단계 정보 입니다.",
+    "step3" : "3단계 정보 입니다.",
+    "step4" : "4단계 정보 입니다.",
+    "path" : "/checklist/apply/1",
+    "security" : 1,
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -2770,7 +2883,7 @@ DELETE /checklists/1
 
 |Filed|Type|Description|
 |-|-|-|
-|device_idx|INTEGER|점검 항목을 적용할 장비 idx|
+|devices|OBJECT(INTEGER)|점검항목을 수행할 장비 리스트 , [0-9]* ex) [] or [1,2,3,4, 장비 idx]|
 
 **Response Parameters**
 
@@ -2785,7 +2898,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /checklists/1/activate
-
+{
+    "devices" : [1, 2, 3]
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -2840,20 +2956,22 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |idx|INTEGER|장비 고유 idx|
 |name|STRING|장비 이름|
-|device_category|INTEGER|장비 카테고리 idx|
+|category|INTEGER|장비 카테고리 idx|
+|category_name|STRING|장비 카테고리 명|
+|environment|INTEGER|장비 환경구성 idx|
+|environment_name|STRING|장비 환경구성명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
 |ip|STRING|장비 IP 주소 ex) 111.222.111.222|
 |mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
 |architecture|STRING|장비 아키텍처 ex) x86 x64 등|
-|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
+|os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
-|update_time|TIMESTAMP|장비 갱신시간|
 
 **성공 예제**
 
 ```json
-GET /policies/1/devices
+GET /checklists/1/devices
 
 {
  "message" : "SUCCESS",
@@ -2862,7 +2980,10 @@ GET /policies/1/devices
     { 
         "idx" : 1,
         "name" : "Device1",
-        "device_category" : 1,
+        "category" : 1,
+        "category_name" : "라즈베리파이",
+        "environment" : 1,
+        "environment_name" : "계산대",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -2871,11 +2992,14 @@ GET /policies/1/devices
         "os" : "linux",
         "live" : true,
         "update_time" : "2021-10-20 22:22:22",
-    },
+    }
     { 
-        "idx" : 2,
-        "name" : "Device2",
-        "device_category" : 1,
+        "idx" : 1,
+        "name" : "Device1",
+        "category" : 1,
+        "category_name" : "라즈베리파이",
+        "environment" : 1,
+        "environment_name" : "계산대",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "ip" : "192.168.0.1",
@@ -2884,7 +3008,7 @@ GET /policies/1/devices
         "os" : "linux",
         "live" : true,
         "update_time" : "2021-10-20 22:22:22",
-    },
+    }
  ]
 }
 ```
@@ -2906,8 +3030,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|체크리스트 로그 idx|
-|checklist_idx|INTEGER|체크리스트 항목 idx|
-|device_idx|INTEGER|장비 idx|
+|checklist|INTEGER|체크리스트 항목 idx|
+|checklist_name|STRING|체크리스트 항목명|
+|device|INTEGER|장비 idx|
+|device|STRING|장비 이름|
 |step1|BOOLEAN|체크리스트 1단계 수행 결과|
 |step2|BOOLEAN|체크리스트 2단계 수행 결과|
 |step3|BOOLEAN|체크리스트 3단계 수행 결과|
@@ -2926,8 +3052,10 @@ GET /checklists/logs
  "outputs" : [
     { 
         "idx" : 1,
-        "checklist_idx" : 1,
-        "device_idx" : 1,
+        "checklist" : 1,
+        "checklist" : "점검항목1",
+        "device" : 1,
+        "device_name" : "장비1",
         "step1" : true,
         "step2" : true,
         "step3" : true,
@@ -2937,8 +3065,10 @@ GET /checklists/logs
     },
     { 
         "idx" : 2,
-        "checklist_idx" : 2,
-        "device_idx" : 1,
+        "checklist" : 2,
+        "checklist" : "점검항목2",
+        "device" : 1,
+        "device_name" : "장비1",
         "step1" : true,
         "step2" : true,
         "step3" : false,
@@ -2967,8 +3097,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|체크리스트 로그 idx|
-|checklist_idx|INTEGER|체크리스트 항목 idx|
-|device_idx|INTEGER|장비 idx|
+|checklist|INTEGER|체크리스트 항목 idx|
+|checklist_name|STRING|체크리스트 항목명|
+|device|INTEGER|장비 idx|
+|device|STRING|장비 이름|
 |step1|BOOLEAN|체크리스트 1단계 수행 결과|
 |step2|BOOLEAN|체크리스트 2단계 수행 결과|
 |step3|BOOLEAN|체크리스트 3단계 수행 결과|
@@ -2976,18 +3108,21 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |defence|BOOLEAN|체크리스트 성공 여부|
 |create_time|TIMESTAMP|체크리스트 수행 시간|
 
+
 **성공 예제**
 
 ```json
-GET /checklists/logs
+GET /checklists/logs/1
 
 {
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : { 
         "idx" : 1,
-        "checklist_idx" : 1,
-        "device_idx" : 1,
+        "checklist" : 1,
+        "checklist" : "점검항목1",
+        "device" : 1,
+        "device_name" : "장비1",
         "step1" : true,
         "step2" : true,
         "step3" : true,
@@ -3006,8 +3141,8 @@ GET /checklists/logs
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -3027,7 +3162,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-/dashboard/statistics?start_date=2020-01-01&end_date=2020-12-31
+/dashboard/statistics?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -3053,9 +3188,9 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
-|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다 ex) 5, 1440(하루) 등등|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 
 **Response Parameters**
 
@@ -3071,7 +3206,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-/dashboard/logs?start_date=2020-01-01&end_date=2020-12-31&time=5
+/dashboard/logs?start=2020-01-01&end=2020-12-31&time=5
 
 {
  "message" : "SUCCESS",
@@ -3097,8 +3232,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -3106,14 +3241,14 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
-|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
-|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+|security_name|STRING|보안 카테고리명 ex) "SQL INJECTION"|
+|log_count|INTEGER|보안 카테고리별 로그 수 ex) 30개|
+|log_percent|STRING|보안 카테고리별 로그 비율, 전체 공격 로그 기준 ex) 30개|
 
 **성공 예제**
 
 ```json
-/dashboard/logs/attack?start_date=2020-01-01&end_date=2020-12-31&time=5
+/dashboard/logs/attack?start=2020-01-01&end=2020-12-31&time=5
 
 {
  "message" : "SUCCESS",
@@ -3142,10 +3277,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
-|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다 ex) 5, 1440(하루) 등등|
-|security_category|INTEGER|공격 유형별 idx|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
+|security|INTEGER|보안 카테고리 종류 선택 [0-9]* ex) 전체 : 0 or None, 보안 카테고리 Idx|
 
 **Response Parameters**
 
@@ -3159,7 +3294,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-/dashboard/logs/attack?start_date=2020-01-01&end_date=2020-12-31&time=5&security_category=1
+/dashboard/logs/attack?start=2020-01-01&end=2020-12-31&time=5&security=1
 
 {
  "message" : "SUCCESS",
@@ -3185,8 +3320,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
-|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+|start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
+|end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
 
 **Response Parameters**
 
@@ -3194,13 +3329,13 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|environment_name|STRING|구성 이름|
+|environment_name|STRING|장비 환경구성명|
 |total_count|INTEGER|전체 로그 수|
 
 **성공 예제**
 
 ```json
-/dashboard/logs/group?start_date=2020-01-01&end_date=2020-12-31
+/dashboard/logs/group?start=2020-01-01&end=2020-12-31
 
 {
  "message" : "SUCCESS",
@@ -3241,9 +3376,14 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |version|STRING|대응 정책 버전|
 |apply_path|STRING|대응 정책 적용 파일 경로|
 |release_path|STRING|대응 정책 해제 파일 경로|
-|securiity_category|INTEGER|대응 정책 보안 유형 idx|
-|devices.idx|INTEGER|장비 고유 idx|
-|devices.name|STRING|장비 이름|
+|security|INTEGER|보안 카테고리 idx|
+|securiity_name|STRING|보안 카테고리명|
+|activate|Object|대응 정책 적용 중인 장비리스트|
+|activate.idx|INTEGER|대응 정책 적용 중인 장비 Idx|
+|activate.name|STRING|대응 정책 적용 중인 장비명|
+|recommand|Object|대응 정책 적용을 추천하는 장비리스트|
+|recommand.idx|INTEGER|대응 정책 적용을 추천하는 장비 Idx|
+|recommand.name|STRING|대응 정책 적용을 추천하는 장비명|
 
 **성공 예제**
 
@@ -3258,83 +3398,26 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
         "idx" : 1,
         "name" : "대응 정책1",
         "description" : "대응 정책 설명입니다.",
-        "code" : "ABC",
         "version" : "1.1",
+        "security" : 1,
+        "security_name" : "SQL Injection",
+        "code" : "ABC",
         "apply_path" : "/policy/apply/1",
         "release_path" : "/policy/release/1",
-        "securiity_category" : 1,
-        "devices" : [
+        "activate" : [
             {
                 "idx" : 1,
-                "name" : "장비1"
-            },
+                "name" : "Device1",
+            }
+        ],
+        "recommand" : [
             {
-                "idx" : 2,
-                "name" : "장비2"
+                "idx" : 1,
+                "name" : "Device1",
             }
         ]
     },
  ]
-}
-```
-
-### 데시보드 대응 정책 리스트 적용 POST /dashboard/policies/activate
-
-**Request Parameters**
-
- 데시보드 페이지의 해당 장비에 대응 정책을 한번에 적용한다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
-
-|Filed|Type|Description|
-|-|-|-|
-|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
-
-**Response Parameters**
-
-HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
-
-|Filed|Type|Description|
-|-|-|-|
-|-|-|-|
-
-**성공 예제**
-
-```json
-/dashboard/policies/activate
-
-{
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : {}
-}
-```
-
-### 데시보드 대응 정책 리스트 해제 POST /dashboard/policies/inactivate
-
-**Request Parameters**
-
- 데시보드 페이지의 해당 장비에 대응 정책을 한번에 해제한다. 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
-
-|Filed|Type|Description|
-|-|-|-|
-|device_idx|INTEGER|대응 정책을 적용할 장비 idx|
-
-**Response Parameters**
-
-HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
-
-|Filed|Type|Description|
-|-|-|-|
-|-|-|-|
-
-**성공 예제**
-
-```json
-/dashboard/policies/inactivate
-
-{
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : {}
 }
 ```
 
