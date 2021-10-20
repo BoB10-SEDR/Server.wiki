@@ -22,6 +22,12 @@
 |**GET** /devices/{device_idx}/logs/count|[특정 장비에서 발생되는 로그 수 통계 조회](#특정-장비에서-발생되는-로그-수-통계-조회-get-devicesdevice_idxlogscount)|
 |**GET** /devices/logs/attack|[전체 장비에서 발생되는 공격 유형별 로그 통계 조회](#전체-장비에서-발생되는-공격-유형별-로그-통계-조회-get-deviceslogsattack)|
 |**GET** /devices/{device_idx}/logs/attack|[특정 장비에서 발생되는 공격 유형별 로그 통계 조회](#특정-장비에서-발생되는-공격-유형별-로그-통계-조회-get-devicesdevice_idxlogsattack)|
+|**GET** /devices/{device_idx}/policies|[특정 장비에서 적용된 대응 정책 리스트 조회](#특정-장비에서-적용된-대응-정책-리스트-조회-get-devicesdevice_idxpolicies)|
+|**GET** /devices/{device_idx}/policies/activate|[특정 장비에서 활성화 되어 있는 대응 정책 리스트 조회](#특정-장비에서-활성화-되어-있는-대응-정책-리스트-조회-get-devicesdevice_idxpoliciesactivate)|
+|**GET** /devices/{device_idx}/policies/inactivate|[특정 장비에서 비활성화 되어 있는 대응 정책 리스트 조회](#특정-장비에서-비활성화-되어-있는-대응-정책-리스트-조회-get-devicesdevice_idxpoliciesinactivate)|
+|**GET** /devices/{device_idx}/policies/recommand|[특정 장비에서 추천하는 대응 정책 리스트 조회](#특정-장비에서-추천하는-대응-정책-리스트-조회-get-devicesdevice_idxpoliciesrecommand)|
+|**GET** /devices/logs|[전체 장비의 로그 리스트 조회](#전체-장비의-로그-리스트-조회-get-deviceslogs)|
+|**GET** /devices/{device_idx}/logs|[특정 장비의 로그 리스트 조회](#특정-장비의-로그-리스트-조회-get-devicesdevice_idxlogs)|
 
 ### Summary
 |Members|Descriptions|
@@ -65,6 +71,7 @@
 |**DELETE** /checklists/{checklist_idx}|[점검 항목 정보 삭제](#점검-항목-정보-삭제-delete-checklistschecklist_idx)|
 |**POST** /checklists/{checklist_idx}/activate|[점검 항목 테스트](#점검-항목-테스트-post-checklistschecklist_idxactivate)|
 |**GET** /checklists/{checklist_idx}/download|[점검 항목 파일 다운로드](#점검-항목-파일-다운로드-get-checklistschecklist_idxdownload)|
+
 ***
 ### 전체 장비 리스트 조회 GET /devices
 
@@ -789,6 +796,378 @@ GET /devices/1/logs/attack?start_date=2020-01-01&end_date=2020-12-31
         "security_name" : "SQL Injection" ,
         "log_count" : 20 ,
         "log_percent" : 20 ,
+    },
+ ]
+}
+```
+
+### 특정 장비에서 적용된 대응 정책 리스트 조회 GET /devices/{device_idx}/policies
+
+**Request Parameters**
+
+특정 장비에서 적용한 적 있는 대응 정책 리스트를 조회한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|version|STRING|대응 정책 버전|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
+|activate_date|TIMESTAMP|대응 정책 활성화 날짜|
+|inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
+
+**성공 예제**
+
+```json
+GET /devices/1/policies
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 1,
+        "activate" : true,
+        "activate_date" : "2020-10-21",
+        "inactivate_date" : null,
+    },
+    { 
+        "idx" : 2,
+        "name" : "대응 정책2",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 2,
+        "activate" : false,
+        "activate_date" : "2020-10-21",
+        "inactivate_date" : "2020-11-21",
+    },
+ ]
+}
+```
+
+### 특정 장비에서 활성화 되어 있는 대응 정책 리스트 조회 GET /devices/{device_idx}/policies/activate
+
+**Request Parameters**
+
+특정 장비에서 활성화 되어 있는 대응 정책 리스트를 조회한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|version|STRING|대응 정책 버전|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
+|activate_date|TIMESTAMP|대응 정책 활성화 날짜|
+|inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
+
+**성공 예제**
+
+```json
+GET /devices/1/policies/activate
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 1,
+        "activate" : true,
+        "activate_date" : "2020-10-21",
+        "inactivate_date" : null,
+    },
+    { 
+        "idx" : 2,
+        "name" : "대응 정책2",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 2,
+        "activate" : true,
+        "activate_date" : "2020-12-21",
+        "inactivate_date" : "2020-11-21",
+    },
+ ]
+}
+```
+
+### 특정 장비에서 비활성화 되어 있는 대응 정책 리스트 조회 GET /devices/{device_idx}/policies/inactivate
+
+**Request Parameters**
+
+특정 장비에서 적용한 적 있는 대응 정책 리스트를 조회한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|version|STRING|대응 정책 버전|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
+|activate_date|TIMESTAMP|대응 정책 활성화 날짜|
+|inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
+
+**성공 예제**
+
+```json
+GET /devices/1/policies/inactivate
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 1,
+        "activate" : false,
+        "activate_date" : "2020-10-21",
+        "inactivate_date" : "2020-12-11",
+    },
+    { 
+        "idx" : 2,
+        "name" : "대응 정책2",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 2,
+        "activate" : false,
+        "activate_date" : "2020-10-21",
+        "inactivate_date" : "2020-11-21",
+    },
+ ]
+}
+```
+
+### 특정 장비에서 추천하는 대응 정책 리스트 조회 GET /devices/{device_idx}/policies/recommand
+
+**Request Parameters**
+
+특정 장비에서 추천하는 대응 정책 리스트를 조회한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|대응 정책 고유 idx|
+|name|STRING|대응 정책 이름|
+|description|STRING|대응 정책 설명|
+|version|STRING|대응 정책 버전|
+|securiity_category|INTEGER|대응 정책 보안 유형 idx|
+|activate|BOOLEAN|대응 정책 활성화 여부, true(활성화) \| false(비활성화)|
+|activate_date|TIMESTAMP|대응 정책 활성화 날짜|
+|inactivate_date|TIMESTAMP|대응 정책 비활성화 날짜|
+
+**성공 예제**
+
+```json
+GET /devices/1/policies/recommand
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "name" : "대응 정책1",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 1,
+        "code" : "ABC",
+        "apply_path" : "/policy/apply/1",
+        "release_path" : "/policy/release/1",
+    },
+    { 
+        "idx" : 2,
+        "name" : "대응 정책2",
+        "description" : "대응 정책 설명입니다.",
+        "version" : "1.1",
+        "securiity_category" : 2,
+        "code" : "ABC",
+        "apply_path" : "/policy/apply/2",
+        "release_path" : "/policy/release/2",
+    },
+ ]
+}
+```
+
+### 전체 장비의 로그 리스트 조회 GET /devices/logs
+
+**Request Parameters**
+
+전체 장비에서 발생하는 로그 리스트를 조회한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|event_code|STRING|이벤트 코드|
+|description|STRING|로그 설명|
+|category|STRING|카테고리 분류 (장비에서 발생한 로그인지, 네트워크에서 발생한 로그인지) ex) Device, Network|
+|device_idx|INTEGER|로그를 발생한 장비 idx|
+|device_name|STRING|로그를 발생한 장비 name|
+|module_idx|INTEGER|로그를 발생한 모듈 idx|
+|module_name|STRING|로그를 발생한 모듈 name|
+|five_senses|STRING|오감 분류 ex) 시각, 촉각, 미각, 청각, 후각|
+|environment|STRING|로그가 발생한 환경 ex) Agent, Web, Server|
+|original_log|STRING|원본 로그 데이터|
+|create_time|TIMESTAMP|로그가 발생한 시간|
+|security_category_idx|STRING|로그의 공격 유형, 공격이 아니면 null|
+|security_category_name|STRING|로그의 공격 유형 이름| 
+
+**성공 예제**
+
+```json
+GET /devices/logs
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "event_code" : "AABBCC",
+        "description" : "로그 상세 설명입니다.",
+        "category" : "Device",
+        "device_idx" : 1,
+        "device_name" : "장비 1",
+        "module_idx" : 1,
+        "module_name" : "모듈 1",
+        "five_senses" : "시각",
+        "environment" : "Agent",
+        "original_log" : "원본 로그",
+        "create_time" : "2020-12-12 12:12:12",
+        "security_category_idx" : 1,
+        "security_category_name" : "SQL Injection"
+    },
+    { 
+        "event_code" : "DDEEFF",
+        "description" : "로그 상세 설명입니다.",
+        "category" : "Device",
+        "device_idx" : 2,
+        "device_name" : "장비 2",
+        "module_idx" : null,
+        "module_name" : null,
+        "five_senses" : "시각",
+        "environment" : "Agent",
+        "original_log" : "원본 로그",
+        "create_time" : "2020-12-12 12:12:12",
+        "security_category_idx" : null,
+        "security_category_name" : null
+    },
+ ]
+}
+```
+
+### 특정 장비의 로그 리스트 조회 GET /devices/{device_idx}/logs
+
+**Request Parameters**
+
+특정 장비에서 발생하는 로그 리스트를 조회한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|event_code|STRING|이벤트 코드|
+|description|STRING|로그 설명|
+|category|STRING|카테고리 분류 (장비에서 발생한 로그인지, 네트워크에서 발생한 로그인지) ex) Device, Network|
+|device_idx|INTEGER|로그를 발생한 장비 idx|
+|device_name|STRING|로그를 발생한 장비 name|
+|module_idx|INTEGER|로그를 발생한 모듈 idx|
+|module_name|STRING|로그를 발생한 모듈 name|
+|five_senses|STRING|오감 분류 ex) 시각, 촉각, 미각, 청각, 후각|
+|environment|STRING|로그가 발생한 환경 ex) Agent, Web, Server|
+|original_log|STRING|원본 로그 데이터|
+|create_time|TIMESTAMP|로그가 발생한 시간|
+|security_category_idx|STRING|로그의 공격 유형, 공격이 아니면 null|
+|security_category_name|STRING|로그의 공격 유형 이름| 
+
+**성공 예제**
+
+```json
+GET /devices/1/logs
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "event_code" : "AABBCC",
+        "description" : "로그 상세 설명입니다.",
+        "category" : "Device",
+        "device_idx" : 1,
+        "device_name" : "장비 1",
+        "module_idx" : 1,
+        "module_name" : "모듈 1",
+        "five_senses" : "시각",
+        "environment" : "Agent",
+        "original_log" : "원본 로그",
+        "create_time" : "2020-12-12 12:12:12",
+        "security_category_idx" : 1,
+        "security_category_name" : "SQL Injection"
+    },
+    { 
+        "event_code" : "DDEEFF",
+        "description" : "로그 상세 설명입니다.",
+        "category" : "Device",
+        "device_idx" : 1,
+        "device_name" : "장비 1",
+        "module_idx" : null,
+        "module_name" : null,
+        "five_senses" : "시각",
+        "environment" : "Agent",
+        "original_log" : "원본 로그",
+        "create_time" : "2020-12-12 12:12:12",
+        "security_category_idx" : null,
+        "security_category_name" : null
     },
  ]
 }
