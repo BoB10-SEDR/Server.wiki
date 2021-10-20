@@ -17,6 +17,11 @@
 |**DELETE** /devices/categories/{category_idx}|[장비 카테고리 정보 삭제](#장비-카테고리-정보-삭제-delete-devicescategoriescategory_idx)|
 |**GET** /devices/count|[전체 장비 개수 조회](#전체-장비-개수-조회-get-devicescount)|
 |**GET** /devices/unregistered|[미등록 장비 리스트 조회](#미등록-장비-리스트-조회-get-devicesunregistered)|
+|**GET** /devices/{device_idx}/modules|[장비에 속한 모듈 리스트 조회](#장비에-속한-모듈-리스트-조회-get-devicesdevice_idxmodules)|
+|**GET** /devices/logs/count|[전체 장비에서 발생되는 로그 수 통계 조회](#전체-장비에서-발생되는-로그-수-통계-조회-get-deviceslogscount)|
+|**GET** /devices/{device_idx}/logs/count|[특정 장비에서 발생되는 로그 수 통계 조회](#특정-장비에서-발생되는-로그-수-통계-조회-get-devicesdevice_idxlogscount)|
+|**GET** /devices/logs/attack|[전체 장비에서 발생되는 공격 유형별 로그 통계 조회](#전체-장비에서-발생되는-공격-유형별-로그-통계-조회-get-deviceslogsattack)|
+|**GET** /devices/{device_idx}/logs/attack|[특정 장비에서 발생되는 공격 유형별 로그 통계 조회](#특정-장비에서-발생되는-공격-유형별-로그-통계-조회-get-devicesdevice_idxlogsattack)|
 
 ### Summary
 |Members|Descriptions|
@@ -33,6 +38,10 @@
 |**DELETE** /modules/categories/{category_idx}|[모듈 카테고리 정보 삭제](#모듈-카테고리-정보-삭제-delete-modulescategoriescategory_idx)|
 |**GET** /modules/count|[전체 모듈 개수 조회](#전체-모듈-개수-조회-get-modulescount)|
 |**GET** /modules/unregistered|[미등록 모듈 리스트 조회](#미등록-모듈-리스트-조회-get-modulesunregistered)|
+|**GET** /modules/logs/count|[전체 모듈에서 발생되는 로그 수 통계 조회](#전체-모듈에서-발생되는-로그-수-통계-조회-get-moduleslogscount)|
+|**GET** /modules/{module_idx}/logs/count|[특정 모듈에서 발생되는 로그 수 통계 조회](#특정-모듈에서-발생되는-로그-수-통계-조회-get-modulesmodule_idxlogscount)|
+|**GET** /modules/logs/attack|[전체 모듈에서 발생되는 공격 유형별 로그 통계 조회](#전체-모듈에서-발생되는-공격-유형별-로그-통계-조회-get-moduleslogsattack)|
+|**GET** /modules/{module_idx}/logs/attack|[특정 모듈에서 발생되는 공격 유형별 로그 통계 조회](#특정-모듈에서-발생되는-공격-유형별-로그-통계-조회-get-modulesmodule_idxlogsattack)|
 
 ### Summary
 |Members|Descriptions|
@@ -87,6 +96,15 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |os|STRING|장비 운영체제 종류 ex) linux, win 등|
 |live|BOOLEAN|장비 생존여부 ex) true \| false |
 |update_time|TIMESTAMP|장비 갱신시간|
+|modules.idx|INTEGER|모듈 고유 idx|
+|modules.device_idx|INTEGER|소속된 장비 idx|
+|modules.device_name|STRING|소속된 장비 이름|
+|modules.module_category|INTEGER|모듈 카테고리 idx|
+|modules.model_number|STRING|모듈 모델 번호|
+|modules.serial_number|STRING|모듈 시리얼 번호|
+|modules.network_category|INTEGER|모듈 네트워크 카테고리|
+|modules.mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
+|modules.update_time|TIMESTAMP|모듈 갱신시간|
 
 
 **성공 예제**
@@ -113,6 +131,19 @@ GET /devices?device_category=1&os_category=linux&page=1&limig=20
     "os" : "linux",
     "live" : true,
     "update_time" : "2021-10-20 22:22:22",
+    "modules" : [
+        { 
+            "idx" : 1,
+            "device_idx" : 1,
+            "device_name" : "Device1",
+            "module_category" : 1,
+            "model_number" : "IP-1234",
+            "serial_number" : "1234567890",
+            "network_category" : 2,
+            "mac" : "AA:BB:CC:DD:EE:FF",
+            "update_time" : "2021-10-20 22:22:22",
+        },
+    ]
    },
   ]
 }
@@ -481,6 +512,8 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
+GET /devices/count
+
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -544,6 +577,220 @@ GET /devices/unregistered?page=1&limig=20
     "update_time" : "2021-10-20 22:22:22",
    },
   ]
+}
+```
+
+
+### 장비에 속한 모듈 리스트 조회 GET /devices/{device_idx}/modules
+
+**Request Parameters**
+
+특정 장비에 속한 모듈 리스트를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|page|INTEGER|리스트 페이지 선택 ex) 1, 2, 3|
+|limit|INTEGER|한 페이지 당 보여줄 최대 개수 ex) 10, 20 30|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|모듈 고유 idx|
+|device_idx|INTEGER|소속된 장비 idx|
+|device_name|STRING|소속된 장비 이름|
+|module_category|INTEGER|모듈 카테고리 idx|
+|model_number|STRING|모듈 모델 번호|
+|serial_number|STRING|모듈 시리얼 번호|
+|network_category|INTEGER|모듈 네트워크 카테고리|
+|mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
+|update_time|TIMESTAMP|모듈 갱신시간|
+
+
+**성공 예제**
+
+```json
+GET /devices/1/modules?page=1&limig=20
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+   { 
+    "idx" : 1,
+    "device_idx" : 1,
+    "device_name" : "Device1",
+    "module_category" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "network_category" : 2,
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "update_time" : "2021-10-20 22:22:22",
+   },
+  ]
+}
+```
+
+### 전체 장비에서 발생되는 로그 수 통계 조회 GET /devices/logs/count
+
+**Request Parameters**
+
+전체 장비에서 발생되는 전체 로그 수, 공격 로그 수, 일반 로그 수를 알려주는 장비에 대한 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|total_count|INTEGER|장비에서 발생되는 전체 로그 수 ex) 30개|
+|attack_count|INTEGER|장비에서 발생되는 공격 로그 수 ex) 30개|
+|general_count|INTEGER|장비에서 발생되는 일반 로그 수 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /devices/logs/count
+GET /devices/logs/count?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+     "total_count" : 60 ,
+     "attack_count" : 20 ,
+     "general_count" : 40 
+    },
+}
+```
+
+### 특정 장비에서 발생되는 로그 수 통계 조회 GET /devices/{device_idx}/logs/count
+
+**Request Parameters**
+
+장비에서 발생되는 전체 로그 수, 공격 로그 수, 일반 로그 수를 알려주는 장비에 대한 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|total_count|INTEGER|장비에서 발생되는 전체 로그 수 ex) 30개|
+|attack_count|INTEGER|장비에서 발생되는 공격 로그 수 ex) 30개|
+|general_count|INTEGER|장비에서 발생되는 일반 로그 수 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /devices/1/logs/count
+GET /devices/1/logs/count?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+     "total_count" : 60 ,
+     "attack_count" : 20 ,
+     "general_count" : 40 
+    },
+}
+```
+
+### 전체 장비에서 발생되는 공격 유형별 로그 통계 조회 GET /devices/logs/attack
+
+**Request Parameters**
+
+전체 장비에서 발생되는 장비에 대한 공격 유형별 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
+|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
+|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /devices/logs/attack
+GET /devices/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+ ]
+}
+```
+
+### 특정 장비에서 발생되는 공격 유형별 로그 통계 조회 GET /devices/{device_idx}/logs/attack
+
+**Request Parameters**
+
+특정 장비에서 발생되는 장비에 대한 공격 유형별 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
+|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
+|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /devices/1/logs/attack
+GET /devices/1/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+ ]
 }
 ```
 
@@ -964,7 +1211,7 @@ GET /modules/count
 ```
 
 
-### 미등록 모듈 리스트 조회 GET /devices/unregistered
+### 미등록 모듈 리스트 조회 GET /modules/unregistered
 
 **Request Parameters**
 
@@ -1013,6 +1260,167 @@ GET /modules?page=1&limit=20
     "update_time" : "2021-10-20 22:22:22",
    },
   ]
+}
+```
+
+### 전체 모듈에서 발생되는 로그 수 통계 조회 GET /modules/logs/count
+
+**Request Parameters**
+
+전체 모듈에서 발생되는 전체 로그 수, 공격 로그 수, 일반 로그 수를 알려주는 모듈에 대한 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|total_count|INTEGER|모듈에서 발생되는 전체 로그 수 ex) 30개|
+|attack_count|INTEGER|모듈에서 발생되는 공격 로그 수 ex) 30개|
+|general_count|INTEGER|모듈에서 발생되는 일반 로그 수 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /modules/logs/count
+GET /modules/logs/count?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+     "total_count" : 60 ,
+     "attack_count" : 20 ,
+     "general_count" : 40 
+    },
+}
+```
+
+### 특정 모듈에서 발생되는 로그 수 통계 조회 GET /modules/{module_idx}/logs/count
+
+**Request Parameters**
+
+특정 모듈에서 발생되는 전체 로그 수, 공격 로그 수, 일반 로그 수를 알려주는 모듈에 대한 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|total_count|INTEGER|모듈에서 발생되는 전체 로그 수 ex) 30개|
+|attack_count|INTEGER|모듈에서 발생되는 공격 로그 수 ex) 30개|
+|general_count|INTEGER|모듈에서 발생되는 일반 로그 수 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /modules/1/logs/count
+GET /modules/1/logs/count?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : { 
+     "total_count" : 60 ,
+     "attack_count" : 20 ,
+     "general_count" : 40 
+    },
+}
+```
+
+### 전체 모듈에서 발생되는 공격 유형별 로그 통계 조회 GET /modules/logs/attack
+
+**Request Parameters**
+
+전체 모듈에서 발생되는 모듈에 대한 공격 유형별 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
+|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
+|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /modules/logs/attack
+GET /modules/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+ ]
+}
+```
+
+### 특정 모듈에서 발생되는 공격 유형별 로그 통계 조회 GET /modules/{module_idx}/logs/attack
+
+**Request Parameters**
+
+특정 모듈에서 발생되는 모듈에 대한 공격 유형별 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|start_date|TIMESTAMP|통계를 낼 기준의 시작 날짜 ex) 2020-01-01, null 값일 경우, 1970-01-01을 기준|
+|end_date|TIMESTAMP|통계를 낼 기준의 마지막 날짜 ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준|
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|security_name|STRING|공격 유형 이름 ex) "SQL INJECTION"|
+|log_count|INTEGER|공격 유형별 로그 수 ex) 30개|
+|log_percent|STRING|공격 유형별 로그 비율, 전체 공격 로그 기준 ex) 30개|
+
+**성공 예제**
+
+```json
+GET /modules/1/logs/attack
+GET /modules/1/logs/attack?start_date=2020-01-01&end_date=2020-12-31
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+    { 
+        "security_name" : "SQL Injection" ,
+        "log_count" : 20 ,
+        "log_percent" : 20 ,
+    },
+ ]
 }
 ```
 
