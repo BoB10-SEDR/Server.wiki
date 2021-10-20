@@ -265,13 +265,13 @@ GET /devices/1
 |name|STRING|장비 이름, [a-zA-Z0-9]* ex) "Device1"|
 |category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) 전체 : 0 or None, 장비 카테고리 Idx|
 |environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
-|model_number|STRING|장비 모델 번호, [a-zA-Z0-9]* ex) "ABC-1234"|
-|serial_number|STRING|장비 시리얼 번호, [a-zA-Z0-9]* ex) "1234AAbad123"|
-|ip|STRING|장비 IP 주소, (?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?) ex) 111.222.111.222|
-|mac|STRING|장비 Mac 주소, ([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}ex) 11:22:33:44:55:66|
+|model_number|STRING|장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
+|serial_number|STRING|장비 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
+|ip|STRING|장비 IP 주소, (?:(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?) ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소, ([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2} ex) 11:22:33:44:55:66|
 |architecture|STRING|장비 아키텍처 [a-zA-Z0-9]*, ex) x86 x64 등|
 |os|STRING|장비 운영체제 종류 [a-zA-Z0-9]*, ex) linux, win 등|
-|live|BOOLEAN|장비 생존여부 [true|false] ex) true |
+|live|BOOLEAN|장비 생존여부 [true\|false] ex) true |
 
 **Response Parameters**
 
@@ -317,16 +317,16 @@ POST /devices
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|장비 이름|
-|device_category|INTEGER|장비 카테고리 idx|
-|model_number|STRING|장비 모델 번호|
-|serial_number|STRING|장비 시리얼 번호|
-|ip|STRING|장비 IP 주소 ex) 111.222.111.222|
-|mac|STRING|장비 Mac 주소 ex) 11:22:33:44:55:66|
-|architecture|STRING|장비 아키텍처 ex) x86 x64 등|
-|os|STRING|장비 운영체제 종류 ex) 리눅스, 윈도우 등|
-|live|BOOLEAN|장비 생존여부 ex) true \| false |
-|update_time|TIMESTAMP|장비 갱신시간|
+|name|STRING|장비 이름, [a-zA-Z0-9]* ex) "Device1"|
+|category|INTEGER|장비 카테고리 종류 선택, [0-9]* ex) 전체 : 0 or None, 장비 카테고리 Idx|
+|environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
+|model_number|STRING|장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
+|serial_number|STRING|장비 시리얼 번호, [a-zA-Z0-9-]* ex) "1234AAbad123"|
+|ip|STRING|장비 IP 주소, (?:(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?) ex) 111.222.111.222|
+|mac|STRING|장비 Mac 주소, ([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2} ex) 11:22:33:44:55:66|
+|architecture|STRING|장비 아키텍처 [a-zA-Z0-9]*, ex) x86 x64 등|
+|os|STRING|장비 운영체제 종류 [a-zA-Z0-9]*, ex) linux, win 등|
+|live|BOOLEAN|장비 생존여부 [true\|false] ex) true |
 
 **Response Parameters**
 
@@ -341,7 +341,19 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 PUT /devices/1
-
+{
+    "name" : "Device1",
+    "category" : 1,
+    "environment" : 1,
+    "model_number" : "IP-1234",
+    "serial_number" : "1234567890",
+    "ip" : "192.168.0.1",
+    "mac" : "AA:BB:CC:DD:EE:FF",
+    "architecture" : "x86",
+    "os" : "linux",
+    "live" : true,
+}
+-------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -463,8 +475,8 @@ GET /devices/categories/1
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|장비 카테고리 명|
-|model_number|STRING|카테고리에 포함되는 장비 모델 번호|
+|name|STRING|장비 카테고리 명, [a-zA-Z0-9가-힣]* ex) "라즈베리파이"|
+|model_number|STRING|카테고리에 포함되는 장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 
 **Response Parameters**
 
@@ -479,7 +491,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /devices/categories
-
+{
+    "name" : "라즈베리파이",
+    "model_number" : "IP-1234"
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -498,8 +514,8 @@ POST /devices/categories
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|장비 카테고리 명|
-|model_number|STRING|카테고리에 포함되는 장비 모델 번호|
+|name|STRING|장비 카테고리 명, [a-zA-Z0-9가-힣]* ex) "라즈베리파이"|
+|model_number|STRING|카테고리에 포함되는 장비 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
 
 **Response Parameters**
 
@@ -514,7 +530,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 PUT /devices/categories/1
-
+{
+    "name" : "라즈베리파이",
+    "model_number" : "IP-1234"
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
@@ -607,7 +627,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|-|-|-|
 |idx|INTEGER|장비 환경구성 idx|
 |name|STRING|장비 환경구성 명|
 
@@ -634,7 +653,7 @@ GET /devices/environments/1
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|장비 환경구성 명|
+|name|STRING|장비 환경구성 명, [a-zA-Z0-9가-힣]* ex) "계산대"|
 
 **Response Parameters**
 
@@ -649,6 +668,9 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 POST /devices/environments
+{
+    "name" : "계산대"
+}
 
 {
  "message" : "SUCCESS",
@@ -668,7 +690,7 @@ POST /devices/environments
 
 |Filed|Type|Description|
 |-|-|-|
-|name|STRING|장비 환경구성 명|
+|name|STRING|장비 환경구성 명, [a-zA-Z0-9가-힣]* ex) "계산대"|
 
 **Response Parameters**
 
@@ -683,7 +705,10 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 ```json
 PUT /devices/environments/1
-
+{
+    "name" : "계산대"
+}
+------
 {
  "message" : "SUCCESS",
  "errors" : [],
