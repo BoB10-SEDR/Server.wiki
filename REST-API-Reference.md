@@ -142,7 +142,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
-|network|INTEGER|장비 네트워크 카테고리|
+|network|INTEGER|장비 네트워크 카테고리 idx|
 |network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
@@ -240,7 +240,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
-|network|INTEGER|장비 네트워크 카테고리|
+|network|INTEGER|장비 네트워크 카테고리 idx|
 |network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
@@ -837,7 +837,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
-|network|INTEGER|장비 네트워크 카테고리|
+|network|INTEGER|장비 네트워크 카테고리 idx|
 |network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
@@ -905,7 +905,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리 idx|
 |network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
 |update_time|TIMESTAMP|모듈 정보 갱신시간|
@@ -1577,7 +1577,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리 idx|
 |network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
 |update_time|TIMESTAMP|모듈 정보 갱신시간|
@@ -1633,7 +1633,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리 idx|
 |network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
 |update_time|TIMESTAMP|모듈 정보 갱신시간|
@@ -2033,7 +2033,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
-|network|INTEGER|모듈 네트워크 카테고리|
+|network|INTEGER|모듈 네트워크 카테고리 idx|
 |network_name|STRING|모듈 네트워크 카테고리명|
 |mac|STRING|모듈 Mac 주소 ex) 11:22:33:44:55:66|
 |update_time|TIMESTAMP|모듈 정보 갱신시간|
@@ -2611,7 +2611,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
-|network|INTEGER|장비 네트워크 카테고리|
+|network|INTEGER|장비 네트워크 카테고리 idx|
 |network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
@@ -3013,7 +3013,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |category_name|STRING|장비 카테고리 명|
 |environment|INTEGER|장비 환경구성 idx|
 |environment_name|STRING|장비 환경구성명|
-|network|INTEGER|장비 네트워크 카테고리|
+|network|INTEGER|장비 네트워크 카테고리 idx|
 |network_name|STRING|장비 네트워크 카테고리명|
 |model_number|STRING|장비 모델 번호|
 |serial_number|STRING|장비 시리얼 번호|
