@@ -38,6 +38,8 @@
 |**GET** /devices/logs|[전체 장비의 로그 리스트 조회](#전체-장비의-로그-리스트-조회-get-deviceslogs)|
 |**GET** /devices/{device_idx}/logs|[특정 장비의 로그 리스트 조회](#특정-장비의-로그-리스트-조회-get-devicesdevice_idxlogs)|
 |**GET** /devices/{device_idx}/checklists|[특정 장비에 추천하는 점검 테스트 리스트 조회](#특정-장비에-추천하는-점검-테스트-리스트-조회-get-devicesdevice_idxchecklists)|
+|**POST** /devices/live|[장비 생존 여부 확인](#장비-생존-여부-확인-get-deviceslive)|
+
 
 ### Module
 |Members|Descriptions|
@@ -158,7 +160,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |modules.device_name|STRING|소속된 장비 이름|
 |modules.category|INTEGER|모듈 카테고리 idx|
 |modules.category_name|STRING|모듈 카테고리명|
-|modules.category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |modules.model_number|STRING|모듈 모델 번호|
 |modules.serial_number|STRING|모듈 시리얼 번호|
 |modules.network|INTEGER|모듈 네트워크 카테고리 idx|
@@ -204,7 +205,6 @@ GET /devices?category=1&os=linux&environment=1&page=1&limit=20
             "device_name" : "Device1",
             "category" : 1,
             "category_name" : "화제경보기",
-            "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
             "model_number" : "IP-1234",
             "serial_number" : "1234567890",
             "network" : 2,
@@ -902,7 +902,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
-|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리 idx|
@@ -925,7 +924,6 @@ GET /devices/1/modules?page=1&limit=20
         "device_name" : "Device1",
         "category" : 1,
         "category_name" : "화제경보기",
-        "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
@@ -941,13 +939,14 @@ GET /devices/1/modules?page=1&limit=20
 
 **Request Parameters**
 
-전체 장비에서 발생되는 전체 로그 수, 공격 로그 수, 일반 로그 수를 알려주는 장비에 대한 로그 통계를 조회합니다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+전체 장비에서 발생되는 전체 로그 수, 공격 로그 수, 일반 로그 수를 알려주는 장비에 대한 로그 통계를 조회합니다. 변화량 값들은 time에 정의된 시간을 기준으로 [시작 ~ (현재시간 - 기준시간)] 값과 [시작 ~ 현재시간] 값을 비교하여 변화량을 나타낸 값이다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
 
 |Filed|Type|Description|
 |-|-|-|
 |environment|INTEGER|장비 환경구성 종류 선택 [0-9]* ex) 전체 : 0 or None, 장비 환경구성 Idx|
 |start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
 |end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+|time|INTEGER|시간 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 
 **Response Parameters**
 
@@ -955,9 +954,21 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|total_count|INTEGER|장비에서 발생되는 전체 로그 수 ex) 30개|
-|attack_count|INTEGER|장비에서 발생되는 공격 로그 수 ex) 30개|
-|general_count|INTEGER|장비에서 발생되는 일반 로그 수 ex) 30개|
+|total_count|INTEGER|장비에서 발생되는 전체 로그 개수|
+|total_count_change|INTEGER|장비에서 발생되는 전체 로그 개수 변화량|
+|attack_count|INTEGER|장비에서 발생되는 공격 로그 개수|
+|attack_rate|INTEGER|장비에서 발생되는 전체 로그 대비 공격 로그 비율|
+|attack_count_change|INTEGER|장비에서 발생되는 공격 로그 개수 변화량|
+|attack_rate_change|INTEGER|장비에서 발생되는 공격 로그 비율 변화량|
+|attack_type|INTEGER|장비에서 발생되는 공격 유형 수|
+|error_count|INTEGER|장비에서 발생되는 장애 로그 개수|
+|error_rate|INTEGER|장비에서 발생되는 전체 로그 대비 장애 로그 비율|
+|error_count_change|INTEGER|장비에서 발생되는 장애 로그 개수 변화량|
+|error_rate_change|INTEGER|전체 로그 대비 장애 로그 비율 변화량|
+|general_count|INTEGER|장비에서 발생되는 일반 로그 개수|
+|general_rate|INTEGER|장비에서 발생되는 전체 로그 대비 일반 로그 비율|
+|general_count_change|INTEGER|장비에서 발생되는 일반 로그 개수 변화량|
+|general_rate_change|INTEGER|장비에서 발생되는 일반 로그 비율 변화량|
 
 **성공 예제**
 
@@ -970,9 +981,21 @@ GET /devices/logs/count?enviroment=1&start=2020-01-01&end=2020-12-31
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : { 
-     "total_count" : 60 ,
-     "attack_count" : 20 ,
-     "general_count" : 40 
+        "total_count" : 100,
+        "total_count_change" : 20,
+        "attack_count" : 20,
+        "attack_rate" : 20,
+        "attack_count_change" : 20,
+        "attack_rate_change" : 20,
+        "attack_type" : 4,
+        "error_count" : 10,
+        "error_rate" : 20,
+        "error_count_change" : 20,
+        "error_rate_change" : 20,
+        "general_count" : 80,
+        "general_rate" : 20,
+        "general_count_change" : 20,
+        "general_rate_change" : 20,
     },
 }
 ```
@@ -987,6 +1010,7 @@ GET /devices/logs/count?enviroment=1&start=2020-01-01&end=2020-12-31
 |-|-|-|
 |start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
 |end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+|time|INTEGER|시간 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 
 **Response Parameters**
 
@@ -994,9 +1018,21 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|total_count|INTEGER|장비에서 발생되는 전체 로그 수 ex) 30개|
-|attack_count|INTEGER|장비에서 발생되는 공격 로그 수 ex) 30개|
-|general_count|INTEGER|장비에서 발생되는 일반 로그 수 ex) 30개|
+|total_count|INTEGER|장비에서 발생되는 전체 로그 개수|
+|total_count_change|INTEGER|장비에서 발생되는 전체 로그 개수 변화량|
+|attack_count|INTEGER|장비에서 발생되는 공격 로그 개수|
+|attack_rate|INTEGER|장비에서 발생되는 전체 로그 대비 공격 로그 비율|
+|attack_count_change|INTEGER|장비에서 발생되는 공격 로그 개수 변화량|
+|attack_rate_change|INTEGER|장비에서 발생되는 공격 로그 비율 변화량|
+|attack_type|INTEGER|장비에서 발생되는 공격 유형 수|
+|error_count|INTEGER|장비에서 발생되는 장애 로그 개수|
+|error_rate|INTEGER|장비에서 발생되는 전체 로그 대비 장애 로그 비율|
+|error_count_change|INTEGER|장비에서 발생되는 장애 로그 개수 변화량|
+|error_rate_change|INTEGER|전체 로그 대비 장애 로그 비율 변화량|
+|general_count|INTEGER|장비에서 발생되는 일반 로그 개수|
+|general_rate|INTEGER|장비에서 발생되는 전체 로그 대비 일반 로그 비율|
+|general_count_change|INTEGER|장비에서 발생되는 일반 로그 개수 변화량|
+|general_rate_change|INTEGER|장비에서 발생되는 일반 로그 비율 변화량|
 
 **성공 예제**
 
@@ -1008,9 +1044,21 @@ GET /devices/1/logs/count?start=2020-01-01&end=2020-12-31
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : { 
-     "total_count" : 60 ,
-     "attack_count" : 20 ,
-     "general_count" : 40 
+        "total_count" : 100,
+        "total_count_change" : 20,
+        "attack_count" : 20,
+        "attack_rate" : 20,
+        "attack_count_change" : 20,
+        "attack_rate_change" : 20,
+        "attack_type" : 4,
+        "error_count" : 10,
+        "error_rate" : 20,
+        "error_count_change" : 20,
+        "error_rate_change" : 20,
+        "general_count" : 80,
+        "general_rate" : 20,
+        "general_count_change" : 20,
+        "general_rate_change" : 20,
     },
 }
 ```
@@ -1363,11 +1411,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |event_code|STRING|이벤트 코드|
 |description|STRING|로그 설명|
 |category|STRING|카테고리 분류 (장비에서 발생한 로그인지, 네트워크에서 발생한 로그인지) ex) Device, Network|
+|status|string|이벤트 분류 (정보, 경고, 오류, 장애)|
 |device|INTEGER|로그를 발생한 장비 idx|
 |device_name|STRING|로그를 발생한 장비 name|
 |module|INTEGER|로그를 발생한 모듈 idx|
 |module_name|STRING|로그를 발생한 모듈 name|
-|five_senses|STRING|오감 분류 ex) 시각, 촉각, 미각, 청각, 후각|
 |environment|STRING|로그가 발생한 환경 ex) Agent, Web, Server|
 |original_log|STRING|원본 로그 데이터|
 |create_time|TIMESTAMP|로그가 발생한 시간|
@@ -1387,11 +1435,11 @@ GET /devices/logs?environment=1
         "event_code" : "AABBCC",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
+        "status" : "정보",
         "device" : 1,
         "device_name" : "장비 1",
         "module" : 1,
         "module_name" : "모듈 1",
-        "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
@@ -1402,11 +1450,11 @@ GET /devices/logs?environment=1
         "event_code" : "DDEEFF",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
+        "status" : "정보",
         "device" : 2,
         "device_name" : "장비 2",
         "module" : null,
         "module_name" : null,
-        "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
@@ -1435,11 +1483,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |event_code|STRING|이벤트 코드|
 |description|STRING|로그 설명|
 |category|STRING|카테고리 분류 (장비에서 발생한 로그인지, 네트워크에서 발생한 로그인지) ex) Device, Network|
+|status|string|이벤트 분류 (정보, 경고, 오류, 장애)|
 |device|INTEGER|로그를 발생한 장비 idx|
 |device_name|STRING|로그를 발생한 장비 name|
 |module|INTEGER|로그를 발생한 모듈 idx|
 |module_name|STRING|로그를 발생한 모듈 name|
-|five_senses|STRING|오감 분류 ex) 시각, 촉각, 미각, 청각, 후각|
 |environment|STRING|로그가 발생한 환경 ex) Agent, Web, Server|
 |original_log|STRING|원본 로그 데이터|
 |create_time|TIMESTAMP|로그가 발생한 시간|
@@ -1459,11 +1507,11 @@ GET /devices/1/logs
         "event_code" : "AABBCC",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
+        "status" : "정보",
         "device" : 1,
         "device_name" : "장비 1",
         "module" : 1,
         "module_name" : "모듈 1",
-        "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
@@ -1474,11 +1522,11 @@ GET /devices/1/logs
         "event_code" : "DDEEFF",
         "description" : "로그 상세 설명입니다.",
         "category" : "Device",
+        "status" : "정보",
         "device" : 1,
         "device_name" : "장비 1",
         "module" : null,
         "module_name" : null,
-        "five_senses" : "시각",
         "environment" : "Agent",
         "original_log" : "원본 로그",
         "create_time" : "2020-12-12 12:12:12",
@@ -1552,6 +1600,47 @@ GET /devices/1/checklists
 }
 ```
 
+### 장비 생존 여부 확인 POST /devices/live
+
+**Request Parameters**
+
+장비의 생존 여부를 확인하는 API이다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+
+|Filed|Type|Description|
+|-|-|-|
+|devices|OBJECT(INTEGER)|대응 정책을 적용할 장비 리스트 , [0-9]* ex) [] or [1,2,3,4, 장비 idx]|
+
+
+**Response Parameters**
+
+HTTP Result Code가 200 OK일 때 반환하는 정보입니다. 
+
+|Filed|Type|Description|
+|-|-|-|
+|idx|INTEGER|장비 idx|
+|live|BOOLEAN|장비 생존 여부|
+
+**성공 예제**
+
+```json
+GET /devices/1/checklists
+
+{
+ "message" : "SUCCESS",
+ "errors" : [],
+ "outputs" : [
+    { 
+        "idx" : 1,
+        "live" : true,
+    },
+    { 
+        "idx" : 2,
+        "live" : false,
+    },
+ ]
+}
+```
+
 ### 전체 모듈 리스트 조회 GET /modules
 
 **Request Parameters**
@@ -1574,7 +1663,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
-|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리 idx|
@@ -1597,7 +1685,6 @@ GET /modules?page=1&limit=20
         "device_name" : "Device1",
         "category" : 1,
         "category_name" : "화제경보기",
-        "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
@@ -1630,7 +1717,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
-|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리 idx|
@@ -1653,7 +1739,6 @@ GET /modules/1
         "device_name" : "Device1",
         "category" : 1,
         "category_name" : "화제경보기",
-        "category_senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
@@ -1806,7 +1891,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |idx|INTEGER|모듈 카테고리 idx|
 |name|STRING|모듈 카테고리 명|
-|senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 
 **성공 예제**
 
@@ -1820,7 +1904,6 @@ GET /modules/categories
    { 
     "idx" : 1,
     "name" : "온도감지센서",
-    "senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
    },
   ]
 }
@@ -1846,7 +1929,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |idx|INTEGER|모듈 카테고리 idx|
 |name|STRING|모듈 카테고리 명|
 |model_number|STRING|카테고리에 포함되는 모듈 모델 번호|
-|senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 
 **성공 예제**
 
@@ -1860,7 +1942,6 @@ GET /modules/categories/1
     "idx" : 1,
     "name" : "온도감지센서",
     "model_number" : "IP-1234",
-    "senses" : "{sensor : [{\"name\" : \"시각\"}, {\"name\" : \"청각\"}]}",
    }
 }
 ```
@@ -1875,7 +1956,6 @@ GET /modules/categories/1
 |-|-|-|
 |name|STRING|모듈 카테고리 명, [a-zA-Z0-9가-힣]* ex) "온도감지센서"|
 |model_number|STRING|카테고리에 포함되는 모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
-|senses|STRING|카테고리가 표현가능한 감각리스트, json형식으로 제공, [a-zA-Z0-9가-힣]* ex) "{sensor : [{"name" : "시각"}, {"name" : "청각"}]}"
 
 **Response Parameters**
 
@@ -1915,7 +1995,6 @@ POST /modules/categories
 |-|-|-|
 |name|STRING|모듈 카테고리 명, [a-zA-Z0-9가-힣]* ex) "온도감지센서"|
 |model_number|STRING|카테고리에 포함되는 모듈 모델 번호, [a-zA-Z0-9-]* ex) "ABC-1234"|
-|senses|STRING|카테고리가 표현가능한 감각리스트, json형식으로 제공, [a-zA-Z0-9가-힣]* ex) "{sensor : [{"name" : "시각"}, {"name" : "청각"}]}"
 
 **Response Parameters**
 
@@ -2030,7 +2109,6 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device_name|STRING|소속된 장비 이름|
 |category|INTEGER|모듈 카테고리 idx|
 |category_name|STRING|모듈 카테고리명|
-|category_senses|STRING|모듈 카테고리에서 표현가능한 감각리스트|
 |model_number|STRING|모듈 모델 번호|
 |serial_number|STRING|모듈 시리얼 번호|
 |network|INTEGER|모듈 네트워크 카테고리 idx|
@@ -2054,7 +2132,6 @@ GET /modules/unregistered?page=1&limit=20
         "device_name" : "Device1",
         "category" : null,
         "category_name" : null,
-        "category_senses" : null,
         "model_number" : "IP-1234",
         "serial_number" : "1234567890",
         "network" : 2,
@@ -2077,6 +2154,7 @@ GET /modules/unregistered?page=1&limit=20
 |device|INTEGER|장비 선택 [0-9]* ex) 전체 : 0 or None, 장비 Idx|
 |start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
 |end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+|time|INTEGER|시간 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 
 **Response Parameters**
 
@@ -2084,9 +2162,21 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|total_count|INTEGER|모듈에서 발생되는 전체 로그 수 ex) 30개|
-|attack_count|INTEGER|모듈에서 발생되는 공격 로그 수 ex) 30개|
-|general_count|INTEGER|모듈에서 발생되는 일반 로그 수 ex) 30개|
+|total_count|INTEGER|모듈에서 발생되는 전체 로그 개수|
+|total_count_change|INTEGER|모듈에서 발생되는 전체 로그 개수 변화량|
+|attack_count|INTEGER|모듈에서 발생되는 공격 로그 개수|
+|attack_rate|INTEGER|모듈에서 발생되는 전체 로그 대비 공격 로그 비율|
+|attack_count_change|INTEGER|모듈에서 발생되는 공격 로그 개수 변화량|
+|attack_rate_change|INTEGER|모듈에서 발생되는 공격 로그 비율 변화량|
+|attack_type|INTEGER|모듈에서 발생되는 공격 유형 수|
+|error_count|INTEGER|모듈에서 발생되는 장애 로그 개수|
+|error_rate|INTEGER|모듈에서 발생되는 전체 로그 대비 장애 로그 비율|
+|error_count_change|INTEGER|모듈에서 발생되는 장애 로그 개수 변화량|
+|error_rate_change|INTEGER|전체 로그 대비 장애 로그 비율 변화량|
+|general_count|INTEGER|모듈에서 발생되는 일반 로그 개수|
+|general_rate|INTEGER|모듈에서 발생되는 전체 로그 대비 일반 로그 비율|
+|general_count_change|INTEGER|모듈에서 발생되는 일반 로그 개수 변화량|
+|general_rate_change|INTEGER|모듈에서 발생되는 일반 로그 비율 변화량|
 
 **성공 예제**
 
@@ -2099,9 +2189,21 @@ GET /modules/logs/count?start=2020-01-01&end=2020-12-31
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : { 
-     "total_count" : 60 ,
-     "attack_count" : 20 ,
-     "general_count" : 40 
+        "total_count" : 100,
+        "total_count_change" : 20,
+        "attack_count" : 20,
+        "attack_rate" : 20,
+        "attack_count_change" : 20,
+        "attack_rate_change" : 20,
+        "attack_type" : 4,
+        "error_count" : 10,
+        "error_rate" : 20,
+        "error_count_change" : 20,
+        "error_rate_change" : 20,
+        "general_count" : 80,
+        "general_rate" : 20,
+        "general_count_change" : 20,
+        "general_rate_change" : 20,
     },
 }
 ```
@@ -2116,6 +2218,7 @@ GET /modules/logs/count?start=2020-01-01&end=2020-12-31
 |-|-|-|
 |start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
 |end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+|time|INTEGER|시간 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 
 **Response Parameters**
 
@@ -2123,9 +2226,21 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 
 |Filed|Type|Description|
 |-|-|-|
-|total_count|INTEGER|모듈에서 발생되는 전체 로그 수 ex) 30개|
-|attack_count|INTEGER|모듈에서 발생되는 공격 로그 수 ex) 30개|
-|general_count|INTEGER|모듈에서 발생되는 일반 로그 수 ex) 30개|
+|total_count|INTEGER|모듈에서 발생되는 전체 로그 개수|
+|total_count_change|INTEGER|모듈에서 발생되는 전체 로그 개수 변화량|
+|attack_count|INTEGER|모듈에서 발생되는 공격 로그 개수|
+|attack_rate|INTEGER|모듈에서 발생되는 전체 로그 대비 공격 로그 비율|
+|attack_count_change|INTEGER|모듈에서 발생되는 공격 로그 개수 변화량|
+|attack_rate_change|INTEGER|모듈에서 발생되는 공격 로그 비율 변화량|
+|attack_type|INTEGER|모듈에서 발생되는 공격 유형 수|
+|error_count|INTEGER|모듈에서 발생되는 장애 로그 개수|
+|error_rate|INTEGER|모듈에서 발생되는 전체 로그 대비 장애 로그 비율|
+|error_count_change|INTEGER|모듈에서 발생되는 장애 로그 개수 변화량|
+|error_rate_change|INTEGER|전체 로그 대비 장애 로그 비율 변화량|
+|general_count|INTEGER|모듈에서 발생되는 일반 로그 개수|
+|general_rate|INTEGER|모듈에서 발생되는 전체 로그 대비 일반 로그 비율|
+|general_count_change|INTEGER|모듈에서 발생되는 일반 로그 개수 변화량|
+|general_rate_change|INTEGER|모듈에서 발생되는 일반 로그 비율 변화량|
 
 **성공 예제**
 
@@ -2137,9 +2252,21 @@ GET /modules/1/logs/count?start=2020-01-01&end=2020-12-31
  "message" : "SUCCESS",
  "errors" : [],
  "outputs" : { 
-     "total_count" : 60 ,
-     "attack_count" : 20 ,
-     "general_count" : 40 
+        "total_count" : 100,
+        "total_count_change" : 20,
+        "attack_count" : 20,
+        "attack_rate" : 20,
+        "attack_count_change" : 20,
+        "attack_rate_change" : 20,
+        "attack_type" : 4,
+        "error_count" : 10,
+        "error_rate" : 20,
+        "error_count_change" : 20,
+        "error_rate_change" : 20,
+        "general_count" : 80,
+        "general_rate" : 20,
+        "general_count_change" : 20,
+        "general_rate_change" : 20,
     },
 }
 ```
@@ -3153,9 +3280,13 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device|INTEGER|장비 idx|
 |device_name|STRING|장비 이름|
 |step1|BOOLEAN|체크리스트 1단계 수행 결과|
+|step1_time|TIMESTAMP|체크리스트 1단계 수행 완료 시간|
 |step2|BOOLEAN|체크리스트 2단계 수행 결과|
+|step2_time|TIMESTAMP|체크리스트 2단계 수행 완료 시간|
 |step3|BOOLEAN|체크리스트 3단계 수행 결과|
+|step3_time|TIMESTAMP|체크리스트 3단계 수행 완료 시간|
 |step4|BOOLEAN|체크리스트 4단계 수행 결과|
+|step4_time|TIMESTAMP|체크리스트 4단계 수행 완료 시간|
 |defence|BOOLEAN|체크리스트 성공 여부|
 |create_time|TIMESTAMP|체크리스트 수행 시간|
 
@@ -3175,9 +3306,13 @@ GET /checklists/logs
         "device" : 1,
         "device_name" : "장비1",
         "step1" : true,
+        "step1_time" : "2021-10-20 22:22:22",
         "step2" : true,
+        "step2_time" : "2021-10-20 22:22:22",
         "step3" : true,
+        "step3_time" : "2021-10-20 22:22:22",        
         "step4" : true,
+        "step4_time" : "2021-10-20 22:22:22",
         "defence" : true,
         "create_time" : "2021-10-20 22:22:22",
     },
@@ -3188,9 +3323,13 @@ GET /checklists/logs
         "device" : 1,
         "device_name" : "장비1",
         "step1" : true,
+        "step1_time" : "2021-10-20 22:22:22",
         "step2" : true,
+        "step2_time" : "2021-10-20 22:22:22",
         "step3" : false,
+        "step3_time" : "2021-10-20 22:22:22",        
         "step4" : false,
+        "step4_time" : "2021-10-20 22:22:22",
         "defence" : false,
         "create_time" : "2021-10-20 22:22:22",
     },
@@ -3220,9 +3359,13 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |device|INTEGER|장비 idx|
 |device_name|STRING|장비 이름|
 |step1|BOOLEAN|체크리스트 1단계 수행 결과|
+|step1_time|TIMESTAMP|체크리스트 1단계 수행 완료 시간|
 |step2|BOOLEAN|체크리스트 2단계 수행 결과|
+|step2_time|TIMESTAMP|체크리스트 2단계 수행 완료 시간|
 |step3|BOOLEAN|체크리스트 3단계 수행 결과|
+|step3_time|TIMESTAMP|체크리스트 3단계 수행 완료 시간|
 |step4|BOOLEAN|체크리스트 4단계 수행 결과|
+|step4_time|TIMESTAMP|체크리스트 4단계 수행 완료 시간|
 |defence|BOOLEAN|체크리스트 성공 여부|
 |create_time|TIMESTAMP|체크리스트 수행 시간|
 
@@ -3242,9 +3385,13 @@ GET /checklists/logs/1
         "device" : 1,
         "device_name" : "장비1",
         "step1" : true,
+        "step1_time" : "2021-10-20 22:22:22",
         "step2" : true,
+        "step2_time" : "2021-10-20 22:22:22",
         "step3" : true,
+        "step3_time" : "2021-10-20 22:22:22",        
         "step4" : true,
+        "step4_time" : "2021-10-20 22:22:22",
         "defence" : true,
         "create_time" : "2021-10-20 22:22:22",
     }
@@ -3255,12 +3402,13 @@ GET /checklists/logs/1
 
 **Request Parameters**
 
- 데시보드 페이지의 통계지수를 제공한다. 이때 통계지수에는 전체 로그 개수, 공격 유형, 공격 로그 개수, 등록된 장치 수, 모듈 수를 포함한다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
+ 데시보드 페이지의 통계지수를 제공한다. 이때 통계지수에는 전체 로그 개수, 공격 유형, 공격 로그 개수, 등록된 장치 수, 모듈 수를 포함한다. 변화량 값들은 time에 정의된 시간을 기준으로 [시작 ~ (현재시간 - 기준시간)] 값과 [시작 ~ 현재시간] 값을 비교하여 변화량을 나타낸 값이다. 요청이 성공적으로 서버에 전달되면 200 OK를 반환하며, 요청 처리 중 발생한 오류는 응답 객체의 errors 필드에 나타납니다.
 
 |Filed|Type|Description|
 |-|-|-|
 |start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
 |end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
+|time|INTEGER|시간 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 
 **Response Parameters**
 
@@ -3269,9 +3417,20 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |total_count|INTEGER|전체 로그 개수|
+|total_count_change|INTEGER|전체 로그 개수 변화량|
 |attack_count|INTEGER|공격 로그 개수|
+|attack_rate|INTEGER|전체 로그 대비 공격 로그 비율|
+|attack_count_change|INTEGER|공격 로그 개수 변화량|
+|attack_rate_change|INTEGER|공격 로그 비율 변화량|
 |attack_type|INTEGER|공격 유형 수|
+|error_count|INTEGER|장애 로그 개수|
+|error_rate|INTEGER|전체 로그 대비 장애 로그 비율|
+|error_count_change|INTEGER|장애 로그 개수 변화량|
+|error_rate_change|INTEGER|전체 로그 대비 장애 로그 비율 변화량|
 |general_count|INTEGER|일반 로그 개수|
+|general_rate|INTEGER|전체 로그 대비 일반 로그 비율|
+|general_count_change|INTEGER|일반 로그 개수 변화량|
+|general_rate_change|INTEGER|일반 로그 비율 변화량|
 |device_count|INTEGER|장치 수|
 |device_type|INTEGER|장치 유형 수|
 |module_count|INTEGER|모듈 수|
@@ -3287,9 +3446,20 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
  "errors" : [],
  "outputs" : { 
         "total_count" : 100,
+        "total_count_change" : 20,
         "attack_count" : 20,
+        "attack_rate" : 20,
+        "attack_count_change" : 20,
+        "attack_rate_change" : 20,
         "attack_type" : 4,
+        "error_count" : 10,
+        "error_rate" : 20,
+        "error_count_change" : 20,
+        "error_rate_change" : 20,
         "general_count" : 80,
+        "general_rate" : 20,
+        "general_count_change" : 20,
+        "general_rate_change" : 20,
         "device_count" : 30,
         "device_type" : 10,
         "module_count" : 60,
@@ -3308,7 +3478,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
 |end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
-|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
+|time|INTEGER|시간 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 
 **Response Parameters**
 
@@ -3317,9 +3487,13 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |date|TIMESTAMP|기준 날짜|
-|total_count|INTEGER|전체 로그 수|
+|total_count|INTEGER|전체 로그 개수|
 |attack_count|INTEGER|공격 로그 개수|
+|attack_rate|INTEGER|전체 로그 대비 공격 로그 비율|
+|error_count|INTEGER|장애 로그 개수|
+|error_rate|INTEGER|전체 로그 대비 장애 로그 비율|
 |general_count|INTEGER|일반 로그 개수|
+|general_rate|INTEGER|전체 로그 대비 일반 로그 비율|
 
 **성공 예제**
 
@@ -3334,7 +3508,11 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
         "date" : "2020-01-01 00:05:00",
         "total_count" : 100,
         "attack_count" : 20,
+        "attack_rate" : 20,
+        "error_count" : 10,
+        "error_rate" : 20,
         "general_count" : 80,
+        "general_rate" : 20,
     }
  ]
 }
@@ -3397,7 +3575,7 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |-|-|-|
 |start|TIMESTAMP|통계를 낼 기준의 시작 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-01-01, null일 경우, 1970-01-01을 기준으로 한다.|
 |end|TIMESTAMP|통계를 낼 기준의 마지막 날짜, \d{4}-(0[1-9]\|1[012])-(0[1-9]\|[12][0-9]\|3[01]) ex) 2020-12-31, null 값일 경우, 현재 날짜를 기준으로 한다.|
-|time|INTEGER|시간별의 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
+|time|INTEGER|시간 기준 표시, 분 단위로 표현한다, [0-9]* ex) 5, 1440(하루) 등등|
 |security|INTEGER|보안 카테고리 종류 선택 [0-9]* ex) 전체 : 0 or None, 보안 카테고리 Idx|
 
 **Response Parameters**
@@ -3448,7 +3626,14 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |environment_name|STRING|장비 환경구성명|
-|total_count|INTEGER|전체 로그 수|
+|total_count|INTEGER|전체 로그 개수|
+|total_count_change|INTEGER|전체 로그 개수 변화량|
+|attack_count|INTEGER|공격 로그 개수|
+|attack_rate|INTEGER|전체 로그 대비 공격 로그 비율|
+|error_count|INTEGER|장애 로그 개수|
+|error_rate|INTEGER|전체 로그 대비 장애 로그 비율|
+|general_count|INTEGER|일반 로그 개수|
+|general_rate|INTEGER|전체 로그 대비 일반 로그 비율|
 
 **성공 예제**
 
@@ -3462,10 +3647,22 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
     { 
         "environment_name" : "계산대",
         "total_count" : 100,
+        "attack_count" : 20,
+        "attack_rate" : 20,
+        "error_count" : 10,
+        "error_rate" : 20,
+        "general_count" : 80,
+        "general_rate" : 20,
     },
     { 
         "environment_name" : "진열대",
         "total_count" : 100,
+        "attack_count" : 20,
+        "attack_rate" : 20,
+        "error_count" : 10,
+        "error_rate" : 20,
+        "general_count" : 80,
+        "general_rate" : 20,
     }
  ]
 }
