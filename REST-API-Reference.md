@@ -69,10 +69,10 @@
 |**POST** /policies|[대응 정책 등록](#대응-정책-등록-post-policies)|
 |**PUT** /policies/{policy_idx}|[대응 정책 정보 수정](#대응-정책-정보-수정-put-policiespolicy_idx)|
 |**DELETE** /policies/{policy_idx}|[대응 정책 정보 삭제](#대응-정책-정보-삭제-delete-policiespolicy_idx)|
-|**POST** /policies/{policy_idx}/activate|[대응 정책 적용](#대응-정책-적용-post-policiespolicy_idxactivate)|
-|**POST** /policies/{policy_idx}/activate|[대응 정책 해제](#대응-정책-해제-post-policiespolicy_idxinactivate)|
-|**GET** /policies/{policy_idx}/download|[대응 정책 파일 다운로드](#대응-정책-파일-다운로드-get-policiespolicy_idxdownload)|
-|**GET** /policies/{policy_idx}/devices|[대응 정책별 적용가능한 장비 리스트 조회](#대응-정책별-적용가능한-장비-리스트-조회-get-policiespolicy_idxdevices)|
+|**POST** /policies/{policy_idx}/activate|[대응 정책 적용](#대응-정책-적용-post-policiespolicy_idxactivatedevice_idx)|
+|**POST** /policies/{policy_idx}/activate|[대응 정책 해제](#대응-정책-해제-post-policiespolicy_idxinactivatedevice_idx)|
+|**GET** /policies/{policy_idx}/download|[대응 정책 파일 다운로드(미구현)](#대응-정책-파일-다운로드-get-policiespolicy_idxdownload)|
+|**GET** /policies/{policy_idx}/devices|[대응 정책별 적용가능한 장비 리스트 조회(논의필요)](#대응-정책별-적용가능한-장비-리스트-조회-get-policiespolicy_idxdevices)|
 
 ### Checklist
 |Members|Descriptions|
@@ -2376,76 +2376,60 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|대응 정책 고유 idx|
+|main|STRING|대응 정책 대분류|
+|sub|STRING|대응 정책 중분류|
+|classify|STRING|대응 정책 소분류|
 |name|STRING|대응 정책 이름|
 |description|STRING|대응 정책 설명|
-|version|STRING|대응 정책 버전|
-|apply_path|STRING|대응 정책 적용 파일 경로|
-|release_path|STRING|대응 정책 해제 파일 경로|
-|security|INTEGER|보안 카테고리 idx|
-|securiity_name|STRING|보안 카테고리명|
-|activate|Object|대응 정책 적용 중인 장비리스트|
-|recommand|Object|대응 정책 적용을 추천하는 장비리스트|
 
 **성공 예제**
 
 ```json
-GET /policies?page=1&limig=20
+GET /policies?page=1&limit=20
 
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : [
-    { 
-        "idx" : 1,
-        "name" : "대응 정책1",
-        "description" : "대응 정책 설명입니다.",
-        "version" : "1.1",
-        "security" : 1,
-        "security_name" : "SQL Injection",
-        "apply_path" : "/policy/apply/1",
-        "release_path" : "/policy/release/1",
-        "activate" : [
-            {
-                "idx" : 1,
-                "name" : "Device1",
-                "category" : 1,
-                "category_name" : "라즈베리파이",
-                "environment" : 1,
-                "environment_name" : "계산대",
-                "network" : 2,
-                "network_name" : "LAN",
-                "model_number" : "IP-1234",
-                "serial_number" : "1234567890",
-                "ip" : "192.168.0.1",
-                "mac" : "AA:BB:CC:DD:EE:FF",
-                "architecture" : "x86",
-                "os" : "linux",
-                "live" : true,
-                "update_time" : "2021-10-20 22:22:22",
-            }
-        ],
-        "recommand" : [
-            {
-                "idx" : 1,
-                "name" : "Device1",
-                "category" : 1,
-                "category_name" : "라즈베리파이",
-                "environment" : 1,
-                "environment_name" : "계산대",
-                "network" : 2,
-                "network_name" : "LAN",
-                "model_number" : "IP-1234",
-                "serial_number" : "1234567890",
-                "ip" : "192.168.0.1",
-                "mac" : "AA:BB:CC:DD:EE:FF",
-                "architecture" : "x86",
-                "os" : "linux",
-                "live" : true,
-                "update_time" : "2021-10-20 22:22:22",
-            }
-        ]
-    },
-  ]
+    "errors": [],
+    "message": "Success",
+    "outputs": [
+        {
+            "classify": "권한 관리",
+            "description": "",
+            "idx": 1,
+            "main": "기기",
+            "name": "관리자 / CLI 접근제어 설정 여부 확인",
+            "sub": "서비스 설정"
+        }
+    ]
+}
+```
+
+**실패 예제**
+```json
+Status 400
+
+{
+    "errors": [
+        {
+            "Parameter Errors": "page must be number."
+        },
+        {
+            "Parameter Errors": "limit must be number."
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
 }
 ```
 
@@ -2466,13 +2450,14 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 |Filed|Type|Description|
 |-|-|-|
 |idx|INTEGER|대응 정책 고유 idx|
+|main|STRING|대응 정책 대분류|
+|sub|STRING|대응 정책 중분류|
+|classify|STRING|대응 정책 소분류|
 |name|STRING|대응 정책 이름|
+|isfile|BOOLEAN|대응 정책이 파일 여부 판단|
 |description|STRING|대응 정책 설명|
-|version|STRING|대응 정책 버전|
-|apply_path|STRING|대응 정책 적용 파일 경로|
-|release_path|STRING|대응 정책 해제 파일 경로|
-|security|INTEGER|보안 카테고리 idx|
-|securiity_name|STRING|보안 카테고리명|
+|apply_content|STRING|대응 정책 적용 파일 또는 스크립트|
+|release_content|STRING|대응 정책 해제 파일 또는 스크립트|
 
 **성공 예제**
 
@@ -2480,18 +2465,47 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 GET /policies/1
 
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : { 
-        "idx" : 1,
-        "name" : "대응 정책1",
-        "description" : "대응 정책 설명입니다.",
-        "version" : "1.1",
-        "security" : 1,
-        "security_name" : "SQL Injection",
-        "apply_path" : "/policy/apply/1",
-        "release_path" : "/policy/release/1",
-    },
+    "errors": [],
+    "message": "Success",
+    "outputs": [
+        {
+            "apply_content": null,
+            "classify": "-",
+            "description": "",
+            "idx": 233,
+            "isfile": false,
+            "main": "제품 보안",
+            "name": "최신 3rd party 소프트웨어 사용",
+            "release_content": null,
+            "sub": "정보 조회"
+        }
+    ]
+}
+```
+**실패 예제**
+```json
+Status 400
+
+{
+    "errors": [
+        {
+            "Parameter Errors": "idx must be number."
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
 }
 ```
 
@@ -2503,12 +2517,14 @@ GET /policies/1
 
 |Filed|Type|Description|
 |-|-|-|
+|main|STRING|대응 정책 대분류 ex) 기기|
+|sub|STRING|대응 정책 중분류 ex) 서비스 설정|
+|classify|STRING|대응 정책 소분류 ex) 권한 관리|
 |name|STRING|대응 정책 이름, [a-zA-Z0-9가-힣]* ex) "대응정책1"|
 |description|STRING|대응 정책 설명, [a-zA-Z0-9가-힣]* ex) "대응정책 설명입니다."|
-|version|STRING|대응 정책 버전, [0-9].[0-9] ex) "1.2"|
-|apply_path|STRING|대응 정책 적용 파일 경로, ex) "/policy/apply/1"|
-|release_path|STRING|대응 정책 해제 파일 경로, ex) "/policy/release/1"|
-|security|INTEGER|보안 카테고리 종류 선택, [0-9]* ex) null or  보안 카테고리 Idx|
+|isfile|BOOLEAN|대응 정책이 파일 여부 판단, [true\|false]|
+|apply_content|STRING|대응 정책 적용 파일 또는 스크립트, ex) "/policy/apply/1"|
+|release_content|STRING|대응 정책 해제 파일 또는 스크립트, ex) "/policy/release/1"|
 
 **Response Parameters**
 
@@ -2524,23 +2540,57 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 ```json
 POST /policies
 { 
+    "main" : "기기",
+    "sub" : "서비스 설정", 
+    "classify" : "소분류",
     "name" : "대응 정책1",
     "description" : "대응 정책 설명입니다.",
-    "version" : "1.1",
-    "security" : 1,
-    "apply_path" : "/policy/apply/1",
-    "release_path" : "/policy/release/1",
+    "isfile" : true,
+    "apply_content" : "/policy/apply/1",
+    "release_content" : "/policy/release/1"
 },
 ------
+Status 201
+
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : { 
-    "idx" : 1,
-   }
+    "errors": [],
+    "message": "Success",
+    "outputs": [
+        {
+            "idx": 238
+        }
+    ]
 }
 ```
+**실패 예제**
+```json
+Status 400
 
+{
+    "errors": [
+        {
+            "Parameter Not exisit.": "description"
+        },
+        {
+            "Parameter Type Error.": "isfile type must be boolean"
+        }
+    ],
+    "message": "",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+```
 
 ### 대응 정책 정보 수정 PUT /policies/{policy_idx}
 
@@ -2550,12 +2600,14 @@ POST /policies
 
 |Filed|Type|Description|
 |-|-|-|
+|main|STRING|대응 정책 대분류 ex) 기기|
+|sub|STRING|대응 정책 중분류 ex) 서비스 설정|
+|classify|STRING|대응 정책 소분류 ex) 권한 관리|
 |name|STRING|대응 정책 이름, [a-zA-Z0-9가-힣]* ex) "대응정책1"|
 |description|STRING|대응 정책 설명, [a-zA-Z0-9가-힣]* ex) "대응정책 설명입니다."|
-|version|STRING|대응 정책 버전, [0-9].[0-9] ex) "1.2"|
-|apply_path|STRING|대응 정책 적용 파일 경로, ex) "/policy/apply/1"|
-|release_path|STRING|대응 정책 해제 파일 경로, ex) "/policy/release/1"|
-|security|INTEGER|보안 카테고리 종류 선택, [0-9]* ex) null or  보안 카테고리 Idx|
+|isfile|BOOLEAN|대응 정책이 파일 여부 판단, [true\|false]|
+|apply_content|STRING|대응 정책 적용 파일 또는 스크립트, ex) "/policy/apply/1"|
+|release_content|STRING|대응 정책 해제 파일 또는 스크립트, ex) "/policy/release/1"|
 
 **Response Parameters**
 
@@ -2571,22 +2623,57 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 ```json
 PUT /policies/1
 { 
+    "main" : "기기",
+    "sub" : "서비스 설정", 
+    "classify" : "소분류",
     "name" : "대응 정책1",
     "description" : "대응 정책 설명입니다.",
-    "version" : "1.1",
-    "security" : 1,
-    "apply_path" : "/policy/apply/1",
-    "release_path" : "/policy/release/1",
+    "isfile" : true,
+    "apply_content" : "/policy/apply/1",
+    "release_content" : "/policy/release/1"
 },
 ------
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : { 
-    "idx" : 1,
-   }
+    "errors": [],
+    "message": "Success",
+    "outputs": [
+        {
+            "idx": 238
+        }
+    ]
 }
 ```
+
+**실패 예제**
+```json
+Status 400
+
+{
+    "errors": [
+        {
+            "Parameter Not exisit.": "description"
+        },
+        {
+            "Parameter Type Error.": "isfile type must be boolean"
+        }
+    ],
+    "message": "",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+```
+
 
 ### 대응 정책 정보 삭제 DELETE /policies/{policy_idx}
 
@@ -2612,15 +2699,53 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 ```json
 DELETE /policies/1
 
+Status 204
+
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : {}
+    "errors": [],
+    "message": "Success",
+    "outputs": []
+}
+```
+**실패 예제**
+```json
+Status 400
+
+{
+    "errors": [
+        {
+            "Parameter Errors": "idx must be number."
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 404
+{
+    "errors": [
+        {
+            "Not_Found": "Policy Is Not Exisit"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
 }
 ```
 
-
-### 대응 정책 적용 POST /policies/{policy_idx}/activate
+### 대응 정책 적용 POST /policies/{policy_idx}/activate/{device_idx}
 
 **Request Parameters**
 
@@ -2628,7 +2753,7 @@ DELETE /policies/1
 
 |Filed|Type|Description|
 |-|-|-|
-|devices|OBJECT(INTEGER)|대응 정책을 적용할 장비 리스트 , [0-9]* ex) [] or [1,2,3,4, 장비 idx]|
+|-|-|-|
 
 **Response Parameters**
 
@@ -2642,19 +2767,57 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-POST /policies/1/activate
-{
-    "devices" : [1, 2, 3]
-}
+POST /policies/1/activate/1
+
 ------
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : {}
+    "errors": [],
+    "message": "Success",
+    "outputs": []
+}
+```
+**실패 예제**
+```json
+Status 400
+
+{
+    "errors": [
+        {
+            "Parameter Errors": "idx must be number."
+        },
+        {
+            "Parameter Errors": "device idx must be number."
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 404
+{
+    "errors": [
+        {
+            "Not_Found": "Policy Is Not Exisit"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
 }
 ```
 
-### 대응 정책 해제 POST /policies/{policy_idx}/inactivate
+### 대응 정책 해제 POST /policies/{policy_idx}/inactivate/{device_idx}
 
 **Request Parameters**
 
@@ -2662,7 +2825,7 @@ POST /policies/1/activate
 
 |Filed|Type|Description|
 |-|-|-|
-|devices|OBJECT(INTEGER)|대응 정책을 적용할 장비 리스트 , [0-9]* ex) [] or [1,2,3,4, 장비 idx]|
+|-|-|-|
 
 **Response Parameters**
 
@@ -2676,18 +2839,55 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 **성공 예제**
 
 ```json
-POST /policies/1/inactivate
-{
-    "devices" : [1, 2, 3]
-}
+POST /policies/1/inactivate/1
 ------
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : {}
+    "errors": [],
+    "message": "Success",
+    "outputs": []
 }
 ```
 
+**실패 예제**
+```json
+Status 400
+
+{
+    "errors": [
+        {
+            "Parameter Errors": "idx must be number."
+        },
+        {
+            "Parameter Errors": "device idx must be number."
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 404
+{
+    "errors": [
+        {
+            "Not_Found": "Policy Is Not Exisit"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+```
 
 ### 대응 정책 파일 다운로드 GET /policies/{policy_idx}/download
 
@@ -2755,46 +2955,59 @@ HTTP Result Code가 200 OK일 때 반환하는 정보입니다.
 GET /policies/1/devices
 
 {
- "message" : "SUCCESS",
- "errors" : [],
- "outputs" : [
-    { 
-        "idx" : 1,
-        "name" : "Device1",
-        "category" : 1,
-        "category_name" : "라즈베리파이",
-        "environment" : 1,
-        "environment_name" : "계산대",
-        "network" : 2,
-        "network_name" : "LAN",        
-        "model_number" : "IP-1234",
-        "serial_number" : "1234567890",
-        "ip" : "192.168.0.1",
-        "mac" : "AA:BB:CC:DD:EE:FF",
-        "architecture" : "x86",
-        "os" : "linux",
-        "live" : true,
-        "update_time" : "2021-10-20 22:22:22",
-    }
-    { 
-        "idx" : 1,
-        "name" : "Device1",
-        "category" : 1,
-        "category_name" : "라즈베리파이",
-        "environment" : 1,
-        "environment_name" : "계산대",
-        "network" : 2,
-        "network_name" : "LAN",              
-        "model_number" : "IP-1234",
-        "serial_number" : "1234567890",
-        "ip" : "192.168.0.1",
-        "mac" : "AA:BB:CC:DD:EE:FF",
-        "architecture" : "x86",
-        "os" : "linux",
-        "live" : true,
-        "update_time" : "2021-10-20 22:22:22",
-    }
- ]
+    "errors": [],
+    "message": "Success",
+    "outputs": [
+        {
+            "idx": 1,
+            "name": "장비"
+        },
+        {
+            "idx": 2,
+            "name": "장비2"
+        }
+    ]
+}
+```
+
+**실패 예제**
+```json
+Status 400
+
+{
+    "errors": [
+        {
+            "Parameter Errors": "idx must be number."
+        },
+        {
+            "Parameter Errors": "device idx must be number."
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 404
+{
+    "errors": [
+        {
+            "Not_Found": "Policy Is Not Exisit"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
+}
+
+Status 500
+
+{
+    "errors": [
+        {
+            "Internal Server Errors": "Database Errors"
+        }
+    ],
+    "message": "Error",
+    "outputs": []
 }
 ```
 
